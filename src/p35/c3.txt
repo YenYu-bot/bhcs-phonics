@@ -1,0 +1,501 @@
+# 17 | a_e、i_e：字尾 e
+@snd a_e i_e
+## a_e
+cake 蛋糕 🎂
+bake 烘烤
+lake 湖 🏞️
+make 做
+take 拿
+wake 醒來
+rake 耙子
+gate 大門
+late 遲到的
+date 日期 📅
+hate 討厭
+ate 吃（過去式）
+name 名字
+game 遊戲 🎮
+same 一樣的
+came 來（過去式）
+tame 溫馴的
+cape 斗篷
+tape 膠帶
+cane 拐杖
+lane 小路
+mane 鬃毛
+cave 洞穴
+wave 揮手；波浪 🌊
+gave 給（過去式）
+save 救；存錢
+made 做（過去式）
+fade 褪色
+sale 特價 🏷️
+tale 故事
+pale 蒼白的
+male 男性的
+safe 安全的
+vase 花瓶
+## i_e
+bike 腳踏車 🚲
+like 喜歡
+hike 健行 🥾
+kite 風箏 🪁
+bite 咬
+five 五 5️⃣
+dive 潛水 🤿
+hive 蜂窩
+time 時間 ⏰
+lime 萊姆
+dime 一角硬幣
+line 線
+nine 九 9️⃣
+fine 很好的
+mine 我的
+pine 松樹 🌲
+vine 藤蔓
+wine 葡萄酒 🍷
+ride 騎
+hide 躲
+side 旁邊
+wide 寬的
+tide 潮汐
+pipe 管子
+wife 妻子
+life 生命
+tile 磁磚
+mile 英里
+pile 一堆
+## 短音對比
+@contrast cap cape|tap tape|can cane|mad made|hat hate|pin pine|kit kite|bit bite|dim dime|hid hide|rid ride
+@ladder can cane lane line fine fin pin pine vine
+@ladder hat hate gate late lake like bike bite bit kit kite
+@ladder dim dime time tame same sale tale tile mile mine nine
+@sort aei
+@trans jade daze haze wipe mite gale sane bide
+@sent I like the cake.
+@sent Kate can bake a cake.
+@sent Mike hid the kite.
+@sent The bike is mine.
+@sent Jane can ride a bike to the lake.
+@sent It is time to wake up.
+@sent Five men came to the gate.
+@sent The cave is wide.
+@sent Dave gave Kate a dime.
+@sent Mike is late to the game.
+@sent A pine is on the side of the lake.
+@sent Kate made a cape.
+@sent Mike can dive in the lake.
+@sent The same kite is on the line.
+@goal 認得「母音＋子音＋字尾 e」：e 不發音，前面的 a、i 唸字母名（/eɪ/、/aɪ/）。會唸、會拼約 60 個字。
+@how 先放短音字 cap，再在後面加 e 變 cape：「e 不出聲，但讓 a 唸自己的名字」。|聲音卡：按播放聽 /eɪ/、/aɪ/，再看口型提示跟著做。|換一個字母：同一串裡有加 e、拿掉 e，請學生先猜再按「下一個」。|分類：聽字判斷是 a_e 還是 i_e。
+@err 把字尾 e 唸出來（cake 唸成 ca-ke）。|cap、cape 聽不出差別：請學生聽母音長短。|拼寫漏掉字尾 e（cake 寫成 cak）。
+
+# 18 | o_e、u_e、e_e
+@snd o_e u_e1 u_e2 e_e
+## o_e
+home 家 🏠
+nose 鼻子 👃
+rose 玫瑰 🌹
+hose 水管
+pole 竿子
+hole 洞
+mole 鼴鼠
+bone 骨頭 🦴
+cone 圓錐；甜筒
+tone 音調
+zone 區域
+rope 繩子
+hope 希望
+note 便條；音符 📝
+vote 投票
+code 密碼
+rode 騎（過去式）
+joke 笑話
+poke 戳
+woke 醒來（過去式）
+robe 長袍
+dome 圓頂
+pose 擺姿勢
+## u_e 唸 /juː/
+cute 可愛的
+mule 騾子
+cube 方塊
+use 使用
+mute 靜音 🔇
+fume 煙霧
+## u_e 唸 /uː/
+tube 管子
+rule 規則
+tune 曲調
+dune 沙丘
+rude 沒禮貌的
+duke 公爵
+## e_e
+eve 前夕
+## 短音對比
+@contrast hop hope|not note|rob robe|rod rode|cut cute|tub tube|cub cube|us use|mop mope
+@ladder hop hope rope robe rob rod rode code cone bone tone
+@ladder cut cute mute mule rule rude rode rose nose note not nut
+@sort ue
+@trans cope tote lode mope yoke lobe
+@sent Rose is at home.
+@sent I hope the bone is big.
+@sent The mule is cute.
+@sent Luke rode a mule.
+@sent Pete gave Rose a note.
+@sent The rope is in the hole.
+@sent Use the tube.
+@sent The joke is fun.
+@sent It is rude to poke.
+@sent The mole dug a hole.
+@sent I like the tune.
+@sent Dave woke up at nine.
+@sent Mike made a cone.
+@sent The rule is fine.
+@goal 讀出 o_e（/oʊ/）、u_e（/juː/ 和 /uː/）的字，知道 e_e 很少見。
+@how o_e 和 17 堂一樣：e 不發音，o 唸字母名。|u_e 有兩種唸法：cute、mule 唸 /juː/；t、d、r、l 後面（tube、rule）多唸 /uː/。用分類練習分辨。|e_e 的字很少，認識 eve 和人名 Pete 就好。
+@err hop 和 hope 不分。|cute 唸成 /kut/（少了 /j/）。|rule 唸成 /rjul/（多了 /j/）。
+
+# 19 | 軟 c、軟 g
+@snd cs gj
+## 軟 c 唸 /s/
+face 臉 🙂
+race 賽跑 🏁
+lace 蕾絲
+pace 步伐
+ace 王牌
+ice 冰 🧊
+rice 米飯 🍚
+mice 老鼠（很多隻） 🐭
+nice 好的
+dice 骰子 🎲
+cell 細胞
+## 軟 g 唸 /dʒ/
+cage 籠子
+page 頁 📄
+age 年紀
+wage 薪水
+rage 大怒
+huge 巨大的
+gem 寶石 💎
+gel 凝膠
+gene 基因
+## 對比
+@contrast race rice rage|cage cake cane|page pace pale|gem gel|ice ace age|mice mile mine|dice dime dive
+@ladder mice nice dice rice race face lace pace page cage wage age
+@ladder ace ice dice dime time tame game gave cave cage rage
+@sort cg
+@trans lice vice mace sage cite
+@sent The mice are in a cage.
+@sent The rice is nice.
+@sent Mike can win the race.
+@sent Kate has a huge gem.
+@sent The dice are on the mat.
+@sent The mice ate the rice.
+@sent Jane can ride on the ice.
+@sent A gem is in the cave.
+@sent Kate has a nice face.
+@sent The page is wet.
+@sent The ice is on the lake.
+@sent Use the gel.
+@goal 知道 c、g 後面接 e、i、y 時常變軟：c 唸 /s/、g 唸 /dʒ/。
+@how 用分類：同一個 c，cat、cake 唸 /k/，face、ice 唸 /s/。看後面的字母決定。|字尾 -ce、-ge 的 e 不發音，還會讓前面的母音唸長音（face、cage）。|get、give、girl 是例外，g 在 e、i 前面還是唸 /g/。
+@err ice 唸成 /aɪk/。|cage 唸成 /keɪg/。|看到 g 就一律唸 /dʒ/（get 唸錯）。
+
+# 20 | ai、ay
+@snd ai ay
+## ai
+rain 雨 🌧️
+tail 尾巴
+mail 信件 📬
+nail 釘子；指甲
+pail 水桶
+sail 帆；航行 ⛵
+wait 等待
+bait 魚餌
+main 主要的
+gain 得到
+pain 痛
+paid 付錢（過去式）
+maid 女僕
+jail 監獄
+fail 失敗
+laid 放下（過去式）
+aim 瞄準 🎯
+rail 欄杆；鐵軌
+hail 冰雹
+## ay
+day 一天；白天
+say 說
+pay 付錢
+way 路；方法
+may 可以
+bay 海灣
+hay 乾草
+lay 放下
+ray 光線
+jay 松鴉
+## 對比
+@contrast ran rain|pan pain|man main|mad maid made|bat bait|pad paid|wet wait
+@ladder rain main pain paid maid mail nail tail sail jail fail hail rail
+@ladder day say pay way hay bay ray lay may jay
+@sort aiay
+@trans vain wail raid bail nay maim
+@sent The cat has a big tail.
+@sent May I sail?
+@sent I can wait.
+@sent Kate gave the man the mail.
+@sent The hay is in the van.
+@sent Dad paid the bill.
+@sent I hit the nail.
+@sent The jay is on the gate.
+@sent Mike will sail on the bay.
+@sent It is a fine day.
+@sent Wait at the main gate.
+@sent Rose is in pain.
+@sent The rain is on the hay.
+@sent Say it to Kate.
+@goal 讀出 ai、ay（都唸 /eɪ/），知道 ai 多在字中間、ay 多在字尾。
+@how 兩個母音一起走，通常唸第一個字母的名字（rain 的 a）。|分類：聽字決定拼 ai 還是 ay，說出規則「中間 ai、字尾 ay」。|tail／tale、mail／male、sail／sale、pail／pale 唸法一樣，看中文或圖分辨。
+@err rain 唸成 /ræn/ 或把 a、i 分開唸。|day 拼成 dai。|同音字選錯：先看圖或中文。
+
+# 21 | ee、ea
+@snd ee ea
+## ee
+bee 蜜蜂 🐝
+see 看見 👀
+feet 腳（兩隻以上） 🦶
+meet 遇見
+need 需要
+seed 種子 🌱
+weed 雜草
+feed 餵
+keep 保持
+deep 深的
+jeep 吉普車
+beef 牛肉 🥩
+reef 礁石
+week 一週
+seek 尋找
+peek 偷看
+heel 腳跟
+feel 感覺
+peel 剝皮
+seen 看見（過去分詞）
+queen 女王 👸
+teen 青少年
+beep 嗶嗶聲
+eel 鰻魚
+fee 費用
+## ea
+sea 海
+tea 茶 🍵
+pea 豌豆
+leaf 葉子 🍃
+eat 吃
+meat 肉 🍖
+heat 熱；加熱
+seat 座位 💺
+beat 打敗；打拍子
+neat 整齊的
+read 讀 📖
+bean 豆子 🫘
+mean 意思是；壞心的
+team 隊伍
+leap 跳躍
+heap 一大堆
+weak 虛弱的
+beak 鳥嘴
+leak 漏水
+deal 交易
+meal 一餐
+seal 海豹 🦭
+real 真的
+heal 治好
+## 對比
+@contrast fed feed|ten teen|bet beat|set seat|net neat|men mean|wed weed|pep peep
+@ladder feet feed seed need weed week seek peek peel feel heel heal meal seal deal real
+@ladder bee see sea tea pea
+@sort eeea
+@trans reek wean peat teal keel meek
+@sent I see a bee.
+@sent Eat the beef.
+@sent The queen is neat.
+@sent I need a seat.
+@sent The sea is deep.
+@sent I read to Mom.
+@sent Pete can eat a meal.
+@sent Feed the seal.
+@sent The bee is on the leaf.
+@sent I like tea.
+@sent Keep the seeds in a bag.
+@sent The team will win.
+@sent The jeep is in the mud.
+@sent The leaf is on the seat.
+@goal 讀出 ee、ea（都唸 /i/），會用圖和中文分辨同音字。
+@how ee、ea 都唸 E 的名字，拼法要多看多記：用分類「這個字用 ee 還是 ea」練。|meet／meat、see／sea、week／weak、heel／heal、peek／peak 唸法一樣，意思不同。|讀句子時先找出 ee、ea。
+@err ea 分開唸成兩個音。|fed／feed、bet／beat 聽不出長短。|同音字拼錯：看中文決定。
+
+# 22 | oa、ow、ie、igh
+@snd oa ow1 ie igh
+## oa
+boat 船 ⛵
+coat 外套 🧥
+soap 肥皂 🧼
+goat 山羊 🐐
+road 路 🛣️
+toad 蟾蜍
+load 裝載
+loaf 一條（麵包） 🍞
+oak 橡樹
+soak 浸泡
+foam 泡沫
+goal 目標；進球
+coal 煤
+oat 燕麥
+moat 護城河
+## ow 唸 /oʊ/
+low 低的
+row 一排；划船
+mow 割草
+own 自己的
+bowl 碗 🥣
+tow 拖
+## ie
+pie 派 🥧
+tie 領帶；綁 👔
+lie 說謊；躺
+## igh
+night 晚上 🌙
+light 燈；光 💡
+right 對的；右邊
+sight 景象；視力
+might 可能
+tight 緊的
+fight 打架
+high 高的
+sigh 嘆氣
+## 對比
+@contrast cot coat|got goat|rod road rode|not note|lit light|fit fight|sit sight|tin tie|bit bite|cat coat
+@ladder soap soak oak oat coat boat goat goal coal
+@ladder night light right sight might tight fight fit fin fine
+@sort oo1 ii1
+@trans roam foal loam hoax nigh
+@sent The goat is in the boat.
+@sent Get the soap.
+@sent Mom has a red coat.
+@sent It is night.
+@sent The light is on.
+@sent The kite is high.
+@sent I like pie.
+@sent Dad has a tie.
+@sent The road is wide.
+@sent Mike can row the boat.
+@sent Fill the bowl.
+@sent It is right.
+@sent The toad sat on the road.
+@sent Soak the coat.
+@goal 讀出 oa、ow（/oʊ/）和 ie、igh（/aɪ/），能說出長 o、長 i 各有哪幾種拼法。
+@how igh 的 gh 不發音，整塊記：night、light。|分類：/oʊ/ 用 oa、ow 還是 o_e？/aɪ/ 用 igh、ie 還是 i_e？|ow 有兩種唸法，這一堂只教 low 的 /oʊ/，第 31 堂再學 cow 的 /aʊ/。
+@err igh 把 g、h 唸出來。|road 和 rode 同音，用中文分辨。|oa 分成兩個音唸。
+
+# 23 | 開音節與 y 當母音
+@snd ao eo io oo uo ya yi
+## 一個音節：母音在最後
+go 去
+no 不
+so 所以；這麼
+he 他
+me 我（受詞）
+we 我們
+be 是（原形）
+hi 嗨 👋
+## 兩個音節：第一個音節開著
+ba|by 嬰兒 👶
+la|dy 女士
+ti|ny 很小的
+po|ny 小馬 🐴
+la|zy 懶惰的
+co|zy 舒適的
+ru|by 紅寶石
+ti|dy 整齊的
+du|ty 責任
+ro|bot 機器人 🤖
+pi|lot 飛行員 🧑‍✈️
+tu|lip 鬱金香 🌷
+mu|sic 音樂 🎵
+ho|tel 飯店 🏨
+u|nit 單元
+hu|mid 潮濕的
+ba|sic 基本的
+ba|con 培根 🥓
+hu|man 人類
+o|pen 打開
+e|ven 甚至；平的
+i|tem 項目
+lo|go 標誌
+ju|do 柔道 🥋
+tu|na 鮪魚
+pu|pil 學生
+so|lo 獨唱
+## y 唸 /aɪ/
+my 我的
+by 在旁邊
+## y 唸 /i/
+hap|py 快樂的 😊
+pup|py 小狗 🐶
+bun|ny 小兔子 🐰
+fun|ny 好笑的
+sun|ny 晴朗的 ☀️
+sil|ly 傻傻的
+jel|ly 果凍
+bel|ly 肚子
+pen|ny 一分錢
+mes|sy 亂七八糟的
+dad|dy 爸爸
+mom|my 媽媽
+kit|ty 小貓
+## 對比
+@contrast go got|no not|he hen|me met|we wet|be bet|hi hit|so sob
+@ladder hi hit hot not no go got get bet be he hen men me we wet
+@sort oc yy
+@trans ha|lo si|lo po|lo to|fu na|vy
+@sent I am happy.
+@sent My baby is tiny.
+@sent He has a puppy.
+@sent We go to the hotel.
+@sent The pony is lazy.
+@sent Be nice to the baby.
+@sent Hi, Mom!
+@sent The robot is funny.
+@sent Is it sunny?
+@sent No, it is not.
+@sent The bunny is by the tulip.
+@sent Open the jelly.
+@sent I like music.
+@sent My kitty is silly.
+@goal 知道母音在音節最後（開音節）通常唸字母名；y 在單音節字尾唸 /aɪ/，在多音節字尾唸 /i/。
+@how 先比較 go／got、he／hen：母音後面沒有子音關住，就唸長音。|兩個音節的字先拆：ba|by、ro|bot。拆音節頁可以點字母中間的縫切開，再點重音。|第二個音節常唸得又輕又短（pilot 的 lot、human 的 man），這叫弱讀，第 32、37 堂會再練。
+@err he 唸成 /hɛ/。|baby 唸成 /ˈbæbi/。|my 的 y 唸成 /i/。
+
+# 24 | 第 3 段複習與高頻字
+@review 17 18 19 20 21 22 23
+@sight one two come some what where there they who do
+@sent Who is at the gate?
+@sent Where is my kite?
+@sent What do you like?
+@sent They came to my home.
+@sent Come to see the bee.
+@sent There is one goat in the boat.
+@sent Some mice ate the rice.
+@sent I see two kites.
+@sent What is in the pail?
+@sent Where do they wait?
+@sent Who made the cake?
+@sent Do you like tea?
+@sent They ride bikes.
+@sent Some of the seeds are in the bowl.
+@transS The goat can roam on the road.|We fed the foal some oats.|They made a code on the tile.|The pony is in the lane.|Where is the bait?|Who can tame the mule?|Come to peek at the moat.
+@goal 整字認出第 3 段 10 個高頻字；過關：看字唸 10 對 8、聽寫 10 對 7、新字遷移 5 對 3、看英文說中文 20 對 16。
+@how 高頻字不照規則，整個字記：one、two、come、some、what、where、there、they、who、do。|複習時範圍選「已學全部」，快閃、連連看、聽音拼寫都會從第 17～23 堂的字裡出題。|過關結果按「複製結果」貼進紀錄表。
+@err come、some 的 o 唸成 /oʊ/（正確是 /ʌ/）。|one 唸成 /oʊn/（正確是 /wʌn/）。|two 拼成 tow。

@@ -1,0 +1,52 @@
+# 百宏自然拼讀 40 堂互動教學
+
+百宏文教機構自編的英文自然拼讀課程，給老師上課投影使用。共 5 段、40 堂，每堂 90 分鐘。
+
+| 頁面 | 內容 |
+|---|---|
+| `index.html` | 首頁：40 堂清單，點一堂直接打開 |
+| `lessons-01-16.html` | 第 1～2 段：字母大小寫與字母音、短母音與 CVC |
+| `lessons-17-40.html` | 第 3～5 段：長母音、子音組合、字尾、拆音節、總複習與長字聽寫 |
+
+網址可以直接指到某一堂，例如 `lessons-17-40.html#n=24`。
+
+## 資料夾
+
+- `shared/`：兩段共用的檔案
+  - `pictures.js`：補充圖卡（emoji 與自繪圖）
+  - `lessons.js`：40 堂清單
+  - `style.css`：版面
+- `js/`：兩段各自的程式，預設聲音也嵌在裡面（由 `tools/build.py` 組出來，不要直接改）
+- `src/`：原始檔
+  - `src/p12/`：第 1～16 堂的字表與程式
+  - `src/p35/`：第 17～40 堂的課程內容（`c3.txt`～`c5.txt`）、字表產生器與程式
+  - `src/shared/`：共用的老師工具、圖卡設定、版面
+- `tools/build.py`：把 `src/` 組成網站
+- `tests/`：自動測試（點過每個按鈕、檢查答案、圖卡）
+
+## 修改後重新產生
+
+```bash
+python3 tools/build.py            # 組網站
+python3 tools/build.py --data     # 改了 c3～c5.txt 時用：先重新產生字表（需要 pip install cmudict）
+python3 tools/build.py --inline   # 另外輸出單檔版到 build/，測試用
+python3 tools/build.py --audio 音檔包/phonemes   # 重新放入聲音（平常不用，會沿用 js/ 裡已嵌好的）
+cd tests && npm install && cd .. && node tests/p35-click-all.js
+```
+
+加圖卡：改 `src/shared/pictures_words.py`（字 → emoji）或 `src/shared/pictures_svg.py`（自繪圖），再跑 `tools/build.py`。
+
+## 聲音授權
+
+Phonics sounds: Phonicademy (phonicademy.com)
+
+預設的字母音、母音組合聲音來自 Phonicademy 44 Sounds Audio Pack，依 Phonicademy Audio License 2.1 使用。
+
+- 這些聲音屬於 Phonicademy，**不在本專案的分享範圍內**。它們只嵌在兩個教學頁的程式裡，給百宏的教學網頁使用。
+- 不可把聲音另外取出、下載、做成音檔包或拿去別處使用，也不可用來訓練或測試 AI。
+- 不可說這些聲音是某位真人（老師、配音員）錄的。
+- 頁尾的 Phonicademy 標示必須保留。
+
+本專案不放獨立的音檔或聲音檔案。
+
+老師在頁面上錄的聲音只存在那台電腦的瀏覽器裡，會優先於預設聲音播放。

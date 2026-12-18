@@ -1,0 +1,719 @@
+# 25 | l、r 開頭組合
+@snd bl cl fl gl pl sl br cr dr fr gr pr tr
+## bl cl fl gl pl sl
+black 黑色 ⚫
+block 積木；街區
+blade 刀片
+blow 吹
+clap 拍手 👏
+clip 夾子 📎
+clock 時鐘 🕐
+class 班級
+clam 蛤蜊
+clay 黏土
+flag 旗子 🚩
+flat 平的
+flip 翻
+flap 拍動
+flame 火焰 🔥
+fly 飛
+flea 跳蚤
+glad 高興的
+glass 玻璃杯
+plum 李子
+plan 計畫
+plate 盤子 🍽️
+plane 飛機 ✈️
+plug 插頭 🔌
+plus 加
+play 玩
+slide 溜滑梯
+sled 雪橇 🛷
+slip 滑倒
+slow 慢的 🐢
+## br cr dr fr gr pr tr
+brick 磚塊 🧱
+brave 勇敢的
+bride 新娘 👰
+crab 螃蟹 🦀
+crib 嬰兒床
+crop 農作物
+cry 哭 😢
+crane 起重機；鶴
+drum 鼓 🥁
+drip 滴
+drop 掉下
+dress 洋裝 👗
+dry 乾的
+drive 開車
+frog 青蛙 🐸
+free 免費的
+fry 油炸
+frame 框
+grape 葡萄 🍇
+grass 草
+green 綠色 🟢
+gray 灰色
+grade 年級；分數
+grab 抓
+press 按
+prize 獎品 🏆
+tree 樹 🌳
+truck 卡車 🚚
+train 火車 🚆
+trip 旅行
+trap 陷阱
+tray 托盤
+try 試試看
+## 對比
+@contrast lip clip slip flip|lap clap flap|rip trip drip|tap trap|cab crab|lay play clay tray gray|glass grass|fly fry|flee free
+@ladder lip clip slip flip flap clap clam
+@ladder rip trip drip drop crop
+@ladder cap clap clam cram crab grab grass glass class
+@ladder lay clay play pray tray gray
+@trans brim clad plod grub flit prim
+@sent The crab is on the black rock.
+@sent I can play the drum.
+@sent The frog is green.
+@sent The train is slow.
+@sent Get on the plane.
+@sent The grapes are on the plate.
+@sent Try the slide!
+@sent I am glad.
+@sent Dad has a red truck.
+@sent The tree is green.
+@sent Clap, clap, clap!
+@sent Kate has a black dress.
+@sent The baby can cry.
+@sent Dad can drive the truck.
+@goal 讀出 l、r 開頭的兩個子音組合（bl、cl、fl、gl、pl、sl、br、cr、dr、fr、gr、pr、tr）。
+@how 兩個子音都要唸，但中間不要加「ㄜ」：black 不是 be-lack。|聲音卡會連續播放兩個子音的音，再按「唸例字」聽整個字。|聽音拼寫選「選拼法」：聽字，選出開頭是哪一組。
+@err 中間加ㄜ（flag 唸成 fe-lag）。|l 和 r 分不清（fly／fry、glass／grass）。|只唸一個子音（clap 唸成 cap）。
+
+# 26 | s 開頭組合與字尾組合
+@snd st sp sk sn sw sm -nd -nt -mp -st -ft -lt -sk
+## st sp sk sn sw sm
+stop 停 🛑
+step 一步；台階
+stem 莖
+stick 棍子
+still 還；不動
+stamp 郵票
+spin 旋轉
+spot 斑點
+spell 拼字
+skip 跳過；跳繩
+skin 皮膚
+skate 溜冰 ⛸️
+sky 天空
+snack 點心
+snake 蛇 🐍
+snail 蝸牛 🐌
+snow 雪 ❄️
+swim 游泳 🏊
+sweep 掃地
+sweet 甜的 🍬
+smell 聞
+smile 微笑 🙂
+smoke 煙
+## 字尾 -nd -nt -mp -st -ft -lt -sk
+hand 手 ✋
+sand 沙子
+band 樂團
+land 陸地
+pond 池塘
+bend 彎
+send 寄
+tent 帳篷 ⛺
+plant 植物 🪴
+paint 油漆 🎨
+mint 薄荷
+hunt 打獵
+sent 寄（過去式）
+jump 跳
+camp 露營 🏕️
+lamp 燈
+bump 撞
+pump 打氣筒
+nest 鳥巢
+best 最好的
+test 考試
+fast 快的
+last 最後的
+list 清單
+dust 灰塵
+must 必須
+west 西方
+toast 吐司
+coast 海岸
+gift 禮物 🎁
+lift 舉起
+raft 木筏
+left 左邊
+belt 腰帶
+melt 融化
+desk 書桌
+mask 面具 🎭
+ask 問
+help 幫忙
+milk 牛奶 🥛
+dance 跳舞 💃
+## 對比
+@contrast ten tent test|bet best belt|had hand|cap camp|lap lamp|mass mask map|net nest neck|deck desk|top stop spot|nap snap|nail snail|pin spin
+@ladder camp lamp lump bump jump pump
+@ladder land hand band bend send sent tent test best nest vest west
+@ladder top stop step stem
+@trans snub spat swig damp lisp stomp
+@sent Stop the bus!
+@sent The snake can swim.
+@sent I can jump on the bed.
+@sent The snail is slow.
+@sent We camp in a tent.
+@sent Help me!
+@sent The nest is in the tree.
+@sent Ask Mom.
+@sent The lamp is on the desk.
+@sent The snow can melt.
+@sent I like sweet milk.
+@sent The plant is in the sand.
+@sent He has a gift.
+@sent Spell it fast.
+@goal 讀出 s 開頭組合（st、sp、sk、sn、sw、sm）和字尾組合（-nd、-nt、-mp、-st、-ft、-lt、-sk）。
+@how s 開頭：s 唸短一點，馬上接下一個子音，不要唸成「ㄙㄜ」。|字尾兩個子音都要出聲：hand 的 n 和 d、jump 的 m 和 p。|換一個字母裡會有加一個子音、拿掉一個子音的步驟（ten → tent）。
+@err 字尾只唸一個（hand 唸成 han）。|在字尾多加ㄜ（jump 唸成 jum-pe）。|sn、sm 前面多加母音。
+
+# 27 | sh、ch、th、wh、tch
+@snd sh ch tch th1 th2 wh
+## sh
+ship 船 🚢
+fish 魚 🐟
+shell 貝殼 🐚
+sheep 綿羊 🐑
+shop 商店
+shut 關上
+shed 小屋
+she 她
+wish 希望；許願
+dish 盤子
+cash 現金 💵
+shake 搖
+shape 形狀
+shine 發光
+shade 陰影
+sheet 一張；床單
+shy 害羞的
+fresh 新鮮的
+flash 閃光
+crash 撞車 💥
+shelf 架子
+brush 刷子；刷
+## ch
+chin 下巴
+chip 洋芋片；晶片
+chop 剁
+chat 聊天 💬
+check 檢查 ✅
+chess 西洋棋 ♟️
+lunch 午餐 🍱
+bench 長凳
+rich 有錢的
+much 很多
+such 這樣的
+chick 小雞 🐤
+chain 鏈子 ⛓️
+cheek 臉頰
+cheap 便宜的
+each 每一個
+beach 海灘 🏖️
+peach 桃子 🍑
+teach 教
+reach 伸手拿
+chase 追
+punch 揍；打孔
+## tch
+catch 接住
+match 火柴；比賽
+patch 補丁
+itch 癢
+pitch 投球
+fetch 去拿來
+ditch 水溝
+## th
+thin 瘦的；薄的
+thick 厚的
+bath 洗澡 🛁
+math 數學 ➗
+path 小路
+teeth 牙齒（很多顆） 🦷
+three 三 3️⃣
+throw 丟
+tenth 第十
+with 和…一起
+this 這個
+that 那個
+then 然後
+them 他們（受詞）
+## wh
+whale 鯨魚 🐳
+wheel 輪子
+white 白色 ⚪
+when 什麼時候
+which 哪一個
+while 當…的時候
+whip 鞭子
+wheat 小麥 🌾
+why 為什麼
+## 對比
+@contrast ship chip sip|shop chop|cash catch|thin tin|bath bat|math mat|thick chick sick|sheep cheap jeep|wish with|when wet
+@ladder ship shop chop chip chin thin then them
+@ladder cash catch match patch pitch ditch dish fish wish with
+@sort chtch th
+@trans shun chum thud whim notch gash
+@sent The fish is in the dish.
+@sent I can catch it.
+@sent The sheep is white.
+@sent She has a shell.
+@sent Chop the peach.
+@sent The chick is on the bench.
+@sent When is lunch?
+@sent I like math.
+@sent This is my ship.
+@sent That is a whale!
+@sent Which one is it?
+@sent Take a bath.
+@sent Fetch the stick!
+@sent Why is she sad?
+@goal 讀出二合字母 sh、ch、th（兩種）、wh 和 tch：兩個字母合起來唸一個音。
+@how 兩個字母一起只發一個音，拼讀板上會放在同一格。|th 分兩種：thin 吹氣不震動、this 喉嚨震動。用分類練。|tch 只出現在短母音後面（catch、itch），其他用 ch（lunch、peach）；rich、much、such 是例外。
+@err th 唸成 /s/ 或 /d/。|sh、ch 分不清（ship／chip）。|catch 拼成 cach。
+
+# 28 | -ng、-nk
+@snd ng nk
+## -ang -ing -ung
+bang 砰
+hang 掛
+sang 唱（過去式）
+rang 響（過去式）
+fang 尖牙
+king 國王 🤴
+ring 戒指；鈴響 💍
+sing 唱歌 🎤
+wing 翅膀
+thing 東西
+bring 帶來
+swing 鞦韆；擺動
+spring 春天 🌸
+sting 叮
+string 細繩
+lung 肺 🫁
+hung 掛（過去式）
+sung 唱（過去分詞）
+## -ank -ink -unk
+bank 銀行 🏦
+tank 坦克；水箱
+thank 謝謝
+drank 喝（過去式）
+sank 沉（過去式）
+blank 空白的
+pink 粉紅色
+sink 水槽
+wink 眨眼 😉
+drink 喝 🥤
+think 想
+link 連結 🔗
+ink 墨水
+trunk 樹幹；象鼻
+junk 垃圾
+skunk 臭鼬 🦨
+bunk 雙層床
+## 對比
+@contrast sing sink sin|wing wink win|thing think|bang bank|sang sank|ran rang|hug hung|tan tank
+@ladder sing ring king wing wink pink sink sank bank tank thank think thing
+@sort ngnk
+@trans clang fling sling plunk clink brink
+@sent The king can sing.
+@sent I like pink.
+@sent Drink the milk.
+@sent The duck has a wing.
+@sent The skunk is in the trunk!
+@sent Thank you!
+@sent I think it is fun.
+@sent The ship sank.
+@sent Hang up the coat.
+@sent Bring the ink.
+@sent The bell rang.
+@sent Swing on the swing.
+@sent Wink at the baby.
+@goal 把 -ang、-ing、-ung、-ank、-ink、-unk 當成一整塊來讀。
+@how ng 是鼻音，最後不要加「ㄍ」：king 不是 kin-g。|nk 的 n 也唸成 ng 的鼻音，再接 /k/：pink。|美式英語的 -ong（long、song）唸 /ɔŋ/，這一堂不教。
+@err sing 唸成 /sɪn/。|ng 後面多一個 /g/。|think 拼成 thingk。
+
+# 29 | -all、-ild、-ind、-old、-dge、-le
+@snd all ild ind old dge le
+## -all
+ball 球 ⚽
+tall 高的
+wall 牆
+call 打電話；叫
+fall 跌倒；秋天 🍂
+hall 大廳
+mall 購物中心
+small 小的
+## -ild -ind
+child 小孩 🧒
+wild 野生的
+mild 溫和的
+kind 親切的；種類
+find 找到
+mind 介意
+blind 看不見的
+grind 磨碎
+be|hind 在…後面
+## -old -ost
+old 老的；舊的
+cold 冷的 🥶
+gold 金子
+hold 拿著
+told 告訴（過去式）
+sold 賣（過去式）
+fold 摺
+bold 大膽的
+scold 罵
+most 最多
+post 郵件；柱子
+host 主人
+## -dge
+badge 徽章
+edge 邊緣
+hedge 樹籬
+ledge 壁架
+judge 法官；評審 🧑‍⚖️
+fudge 軟糖
+bridge 橋 🌉
+ridge 山脊
+dodge 躲開
+lodge 小屋
+nudge 輕推
+fridge 冰箱
+## -le
+ta|ble 桌子
+ap|ple 蘋果 🍎
+bub|ble 泡泡
+can|dle 蠟燭 🕯️
+puz|zle 拼圖 🧩
+lit|tle 小的
+mid|dle 中間
+gig|gle 咯咯笑
+jun|gle 叢林
+ma|ple 楓樹 🍁
+ti|tle 標題
+ea|gle 老鷹 🦅
+nee|dle 針
+bee|tle 甲蟲 🪲
+sim|ple 簡單的
+tick|le 搔癢
+pick|le 醃黃瓜
+## 對比
+@contrast ball bell bill|tall tell|kind kid|find fine fin|mild mile mill|cold coal|hold hole|edge egg
+@ladder ball call tall wall fall hall mall small
+@ladder old cold gold hold told sold fold bold
+@ladder kind find mind mild wild child
+@sort gedge
+@syll
+@trans rind smudge grudge cra|dle bun|dle
+@sent Kick the ball.
+@sent The wall is tall.
+@sent Find the old gold.
+@sent It is cold.
+@sent Be kind to the child.
+@sent Hold the candle.
+@sent The apple is on the table.
+@sent The puzzle is on the edge of the table.
+@sent The bridge is old.
+@sent I like fudge.
+@sent Call Mom.
+@sent The bubble is little.
+@sent Do not fall!
+@sent The judge is kind.
+@goal 把 -all、-ild、-ind、-old、-dge、-le 當成整塊讀；會把 -le 的字拆成兩個音節。
+@how -all 唸 /ɔl/；-ild、-ind 的 i 唸字母名；-old 的 o 唸字母名。|dge 在短母音後面（badge、bridge），長母音或子音後面用 ge（cage、huge）。用分類練。|-le 的字從 le 前面一個子音切：ta|ble、ap|ple。拆音節頁可以練。
+@err kind 唸成 /kɪnd/。|ball 唸成 /bæl/。|table 唸成 ta-bel 或把 e 唸出來。
+
+# 30 | ar、or、er、ir、ur
+@snd ar or er ir ur
+## ar
+car 汽車 🚗
+star 星星 ⭐
+jar 罐子
+park 公園
+farm 農場
+shark 鯊魚 🦈
+arm 手臂 💪
+art 藝術 🎨
+card 卡片
+yard 院子
+cart 推車 🛒
+dark 暗的
+bark 吠；樹皮
+barn 穀倉
+harp 豎琴
+scarf 圍巾 🧣
+start 開始
+smart 聰明的
+sharp 尖的
+hard 硬的；困難的
+part 部分
+par|ty 派對 🎉
+large 大的
+## or
+fork 叉子 🍴
+corn 玉米 🌽
+horn 角；喇叭
+storm 暴風雨 ⛈️
+sort 分類
+short 短的；矮的
+port 港口
+porch 門廊
+torch 火把
+north 北方
+born 出生
+sport 運動
+fort 堡壘
+cord 電線；繩子
+for 為了；給
+horse 馬 🐴
+more 更多
+store 商店
+## er ir ur
+her 她的
+fern 蕨類 🌿
+herd 一群（牛羊）
+verb 動詞
+sis|ter 姊妹
+sum|mer 夏天
+but|ter 奶油 🧈
+pa|per 紙 📄
+ti|ger 老虎 🐯
+win|ter 冬天
+let|ter 信；字母
+bird 鳥 🐦
+girl 女孩 👧
+shirt 襯衫 👕
+dirt 泥土
+first 第一 🥇
+skirt 裙子
+stir 攪拌
+third 第三 🥉
+nurse 護士 🧑‍⚕️
+purse 錢包 👛
+turn 轉
+burn 燒
+hurt 受傷
+fur 毛皮
+curl 捲
+church 教堂 ⛪
+surf 衝浪 🏄
+tur|tle 烏龜 🐢
+pur|ple 紫色 🟣
+bur|ger 漢堡 🍔
+## 對比
+@contrast cat cart card|fork fort for|barn born burn|hut hurt|fur far for|ship shirt|shark short shirt|bud bird|hat hard
+@ladder car card cart part park bark barn born corn horn
+@ladder fur far for fort sort short shirt
+@sort aror erirur
+@syll
+@trans tart dorm swirl churn spur snort
+@sent The car is in the park.
+@sent The shark has sharp teeth.
+@sent I use a fork for corn.
+@sent The bird is on the fern.
+@sent The girl has a pink shirt.
+@sent The nurse can help.
+@sent Turn left at the church.
+@sent The turtle is slow.
+@sent Her purse is purple.
+@sent It is dark in the barn.
+@sent I am first!
+@sent The storm is short.
+@sent My sister likes art.
+@sent Stir the butter.
+@goal 讀出 r 控制母音：ar /ɑr/、or /ɔr/，er、ir、ur 都唸 /ɝ/。
+@how 母音後面有 r，母音就不唸短音，要和 r 一起唸。|er、ir、ur 同一個音，拼法要記：用分類練。|字尾不重讀的 er（sister、paper）唸得又輕又短 /ɚ/。
+@err car 的 r 沒捲舌，唸成 /kɑ/。|bird 拼成 burd。|for 和 fur、far 分不清。
+
+# 31 | oo、ou、ow、oi、oy、au、aw
+@snd oo1 oo2 ou ow2 oi oy au aw
+## oo 唸 /uː/
+moon 月亮 🌙
+spoon 湯匙 🥄
+zoo 動物園
+food 食物
+pool 游泳池
+cool 涼的
+tool 工具 🔧
+boot 靴子 👢
+root 根
+room 房間
+broom 掃把 🧹
+noon 中午
+soon 很快
+roof 屋頂
+tooth 牙齒 🦷
+too 也
+hoop 圈
+loop 圈圈
+## oo 唸 /ʊ/
+book 書 📖
+cook 煮；廚師 🧑‍🍳
+look 看
+hook 鉤子
+good 好的 👍
+wood 木頭
+foot 腳 🦶
+hood 兜帽
+took 拿（過去式）
+wool 羊毛
+stood 站（過去式）
+shook 搖（過去式）
+## ou ow 唸 /aʊ/
+out 出去
+cloud 雲 ☁️
+loud 大聲的 📢
+mouth 嘴巴 👄
+house 房子 🏠
+mouse 老鼠 🐭
+shout 大喊
+round 圓的
+sound 聲音 🔊
+found 找到（過去式）
+ground 地面
+count 數
+south 南方
+couch 沙發 🛋️
+cow 乳牛 🐄
+owl 貓頭鷹 🦉
+how 怎麼
+now 現在
+down 往下 ⬇️
+town 城鎮
+brown 棕色 🟤
+crown 王冠 👑
+clown 小丑 🤡
+gown 禮服
+wow 哇
+flow|er 花 🌸
+## oi oy
+coin 硬幣 🪙
+oil 油
+boil 煮沸
+soil 土壤
+point 點；指 👉
+join 加入
+noise 噪音
+toy 玩具 🧸
+boy 男孩 👦
+joy 喜悅
+soy 黃豆
+en|joy 享受
+## au aw
+saw 看見（過去式）；鋸子
+paw 爪子 🐾
+law 法律
+raw 生的
+draw 畫
+straw 吸管
+claw 爪子
+yawn 打哈欠 🥱
+lawn 草坪
+jaw 下巴
+crawl 爬
+sauce 醬汁
+launch 發射
+## 對比
+@contrast look luck lock|now no|boy bay bee|toy tie|coin cone can|saw so see|paw pay pie|raw row ray|cook cool|food foot
+@ladder moon noon soon spoon
+@ladder book cook look hook hood good wood wool cool tool pool
+@ladder cow how now wow
+@ladder down town gown
+@ladder boy toy joy soy
+@ladder saw paw raw jaw law lawn yawn
+@sort oooo ouow oioy auaw
+@syll
+@trans gloom brook pout growl foil ploy flaw
+@sent Look at the moon!
+@sent The cook has a good book.
+@sent The cow is in the town.
+@sent How now, brown cow?
+@sent The boy has a toy.
+@sent I found a coin.
+@sent The owl is loud.
+@sent Draw a cloud.
+@sent The cat has a paw.
+@sent It is noon.
+@sent Sit down.
+@sent Boil the corn.
+@sent Open the book.
+@sent Point to the house.
+@sent I enjoy the zoo.
+@sent The baby can yawn.
+@sent Let me count the coins.
+@goal 讀出 oo（兩種）、ou／ow（/aʊ/）、oi／oy（/ɔɪ/）、au／aw（/ɔ/）。
+@how 拼法和位置的規則：ou、oi、au 多在字中間；ow、oy、aw 多在字尾或 n、l 前面。用分類練。|oo 有長短兩種：moon 長、book 短，靠多聽多記。|ow 有兩種唸法：low（第 22 堂）和 cow，看不出來時兩種都試，選聽起來像字的那個。
+@err book 唸成 /buk/。|cow 唸成 /koʊ/。|boy 拼成 boi。|saw 唸成 /sæ/ 或 /soʊ/。
+
+# 32 | VC|V 翻回、弱讀與第 4 段過關
+@snd schwa
+## 第一個母音短音（VC|V）
+cam|el 駱駝 🐫
+lem|on 檸檬 🍋
+sev|en 七 7️⃣
+sal|ad 沙拉 🥗
+plan|et 行星 🪐
+wag|on 四輪車
+com|et 彗星 ☄️
+med|al 獎牌 🏅
+rob|in 知更鳥
+cab|in 小木屋
+riv|er 河
+nev|er 從不
+vis|it 拜訪
+hab|it 習慣
+mod|el 模型
+pet|al 花瓣
+shad|ow 影子
+bod|y 身體
+stud|y 讀書 📚
+cit|y 城市 🏙️
+cop|y 複製
+mag|ic 魔法 🪄
+pan|ic 驚慌
+tim|id 膽小的
+rap|id 快速的
+van|ish 消失
+fin|ish 完成 🏁
+clev|er 聰明的
+liz|ard 蜥蜴 🦎
+## 對比
+@contrast camel came|robin robe|cabin cab|seven even
+@sort vcv
+@syll
+@sight could would should friend people eye because again water your
+@trans lim|it chis|el rel|ish ten|or pan|el
+@sent The camel can visit the river.
+@sent Seven kids ate salad.
+@sent A comet is in the sky.
+@sent I got a medal!
+@sent The robin is on the wagon.
+@sent Can you finish the lemon?
+@sent Look at the planet.
+@sent The cabin is by the river.
+@sent Could you help me?
+@sent My friend is clever.
+@sent Would you like some water?
+@sent Some people like magic.
+@sent I like it because it is fun.
+@sent I got sand in my eye again.
+@review 25 26 27 28 29 30 31 32
+@goal 會用「先切 V|CV、唸不像字就翻回 VC|V」讀雙音節字；知道不重讀的音節常弱讀成 /ə/。第 4 段過關：看字唸 10 對 8、聽寫 10 對 7、新字遷移 5 對 3、看英文說中文 20 對 16、拆音節 5 對 4。
+@how 先照第 23 堂切在母音後面（ca|mel，前面唸長音），唸起來不像字，就翻回 cam|el，前面變短音。|分類：tiger、robot 第一個母音長；camel、lemon 第一個母音短。|弱讀 /ə/：lemon 的 on、seven 的 en 唸得又輕又短，聲音卡可以聽 /ʌ/ 比較。|高頻字整字記：could、would、should、friend、people、eye、because、again、water、your。
+@err 一律切在母音後面，把 camel 唸成 /ˈkeɪməl/。|第二音節唸太重（lemon 唸成 le-MON）。|friend 唸成 /frind/，正確是 /frɛnd/。

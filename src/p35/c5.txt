@@ -1,0 +1,305 @@
+# 33 | 兩個子音中間切（VC|CV）
+@sight answer often busy women build once eight laugh enough different
+## 中間兩個子音一樣
+muf|fin 瑪芬
+kit|ten 小貓 🐱
+mit|ten 連指手套 🧤
+but|ton 鈕扣；按鈕
+hap|pen 發生
+les|son 課
+bot|tom 底部
+din|ner 晚餐 🍽️
+zip|per 拉鍊
+pup|pet 布偶
+rib|bon 緞帶 🎀
+lad|der 梯子 🪜
+dol|lar 元（錢） 💵
+## 中間兩個子音不一樣
+sun|set 日落 🌇
+bath|tub 浴缸 🛁
+up|set 難過的
+hill|top 山頂
+lap|top 筆記型電腦 💻
+gold|fish 金魚
+cob|web 蜘蛛網 🕸️
+sun|burn 曬傷
+tab|let 平板電腦
+## 對比
+@sortx dbl 中間的子音|一樣：muffin kitten mitten button happen lesson bottom dinner zipper puppet ribbon ladder dollar|不一樣：sunset bathtub upset hilltop laptop goldfish cobweb sunburn tablet
+@syll
+@trans ham|mock pen|nant com|mon tun|nel sud|den
+@sent The kitten is on the bottom step.
+@sent What will happen?
+@sent The goldfish is in the bathtub!
+@sent I like the sunset.
+@sent We had muffins for dinner.
+@sent The cobweb is on the hilltop.
+@sent My laptop is on the desk.
+@sent Laugh at the puppet!
+@sent Once I had eight goldfish.
+@sent The women are busy.
+@sent I can build a fort.
+@sent Can you answer me?
+@sent I often get a sunburn.
+@sent It is a different ribbon.
+@sent Is that enough?
+@goal 兩個母音中間有兩個子音時，從兩個子音中間切開（VC|CV），每一半都是閉音節，母音唸短音。另外整字記 10 個高頻字。
+@how 找母音、數中間的子音：兩個就從中間切。kit|ten、sun|set。|兩個一樣的子音只唸一次：kitten 只有一個 /t/。|不重讀的音節常弱讀：kitten 的 en、button 的 on。|高頻字：answer、often、busy、women、build、once、eight、laugh、enough、different 不照規則唸，要整字記。
+@err 把雙子音唸兩次（kit-ten 中間停頓唸兩個 /t/）。|切錯位置（su|nset）。|women 唸成 /ˈwoʊmən/，正確是 /ˈwɪmɪn/。
+
+# 34 | 字尾 -s、-es、-ed、-ing
+@snd s1 s2 es ed1 ed2 ed3 ing
+## -s、-es
+bus|es 公車（複數）
+box|es 箱子（複數）
+dish|es 盤子（複數）
+glass|es 眼鏡；玻璃杯（複數） 👓
+fox|es 狐狸（複數）
+wish|es 願望（複數）
+bench|es 長凳（複數）
+peach|es 桃子（複數）
+lunch|es 午餐（複數）
+## -ed 唸 /t/
+jumped 跳（過去式）
+kicked 踢（過去式）
+helped 幫忙（過去式）
+wished 希望（過去式）
+looked 看（過去式）
+cooked 煮（過去式）
+## -ed 唸 /d/
+played 玩（過去式）
+rained 下雨（過去式）
+smiled 微笑（過去式）
+called 叫；打電話（過去式）
+o|pened 打開（過去式）
+turned 轉（過去式）
+cleaned 清潔（過去式）
+filled 裝滿（過去式）
+## -ed 唸 /ɪd/
+land|ed 降落（過去式）
+paint|ed 畫；油漆（過去式）
+rest|ed 休息（過去式）
+melt|ed 融化（過去式）
+need|ed 需要（過去式）
+wait|ed 等（過去式）
+plant|ed 種（過去式）
+count|ed 數（過去式）
+## -ing
+jump|ing 正在跳
+play|ing 正在玩
+ma|king 正在做
+ri|ding 正在騎
+hop|ping 正在單腳跳
+ho|ping 正在希望
+swim|ming 正在游泳
+## 對比
+@contrast jump jumped jumping|play played playing|land landed|bus buses|hop hopping hope hoping
+@sortx ed -ed 的三種聲音|/t/：jumped kicked helped wished looked cooked|/d/：played rained smiled called opened turned cleaned filled|/ɪd/：landed painted rested melted needed waited planted counted
+@sortx es 加 -s 還是 -es|-s：cats cups hens pigs books toys|-es：buses boxes dishes glasses foxes benches
+@syll
+@trans hunted shifted mashed spilled jog|ging
+@sent I jumped and kicked the ball.
+@sent We played in the sand.
+@sent She smiled and waved.
+@sent Mom called me.
+@sent I cleaned the dishes.
+@sent The kids painted the boxes.
+@sent He needed help.
+@sent It rained, so we waited.
+@sent I am jumping!
+@sent She is making a cake.
+@sent The fox hid in the boxes.
+@sent I opened the box.
+@sent We are swimming in the pool.
+@sent The plane landed.
+@goal 讀出加了 -s、-es、-ed、-ing 的字，知道 -ed 有三種唸法，會先找出原來的字再加字尾。
+@how 先遮住字尾讀原來的字，再把字尾加上去：jump + ed。|-ed 三種聲音：無聲子音後面唸 /t/（jumped），有聲音後面唸 /d/（played），t、d 後面唸 /ɪd/ 多一個音節（landed）。|-es 用在 s、x、sh、ch 後面，多一個音節 /ɪz/（buses、boxes）。|短母音字加 -ing 要雙寫子音（hopping），字尾 e 的字去 e 再加（hoping）。
+@err jumped 唸成 jum-ped 兩個音節。|played 的 ed 唸成 /ɪd/。|hoping、hopping 分不清。
+
+# 35 | 雙音節閉音節長字
+## 兩個子音中間切
+rab|bit 兔子 🐰
+nap|kin 餐巾紙
+ten|nis 網球 🎾
+pump|kin 南瓜 🎃
+sand|wich 三明治 🥪
+hel|met 安全帽 ⛑️
+mag|net 磁鐵 🧲
+in|sect 昆蟲
+den|tist 牙醫
+pic|nic 野餐
+bas|ket 籃子 🧺
+prob|lem 問題
+con|test 比賽
+ab|sent 缺席的
+hun|dred 一百 💯
+un|til 直到
+vel|vet 天鵝絨
+plas|tic 塑膠
+traf|fic 交通 🚦
+cac|tus 仙人掌 🌵
+## ck、tch 在前面的音節
+chick|en 雞 🐔
+pock|et 口袋
+tick|et 票 🎫
+buck|et 水桶 🪣
+blan|ket 毯子
+kitch|en 廚房
+jack|et 夾克 🧥
+rock|et 火箭 🚀
+## 對比
+@syll
+@trans ban|dit cas|ket hob|nob mus|ket gob|let
+@sent The rabbit ate the pumpkin.
+@sent The sandwich is in the basket.
+@sent We had a picnic on the grass.
+@sent The chicken is in the kitchen.
+@sent Get the blanket.
+@sent The dentist is kind.
+@sent The kids play tennis.
+@sent The insect is on my helmet.
+@sent I got a hundred!
+@sent The traffic is bad.
+@sent Set the cactus in a bucket.
+@sent My ticket is in my pocket.
+@sent The rocket is fast.
+@sent It is not a problem.
+@goal 讀出 2 個音節、都是閉音節的長字，從母音中間的子音切開，一個音節一個音節讀，再合起來。
+@how 三步：圈母音 → 從中間子音切 → 每一節讀短母音，再連起來。|ck、tch、sh、th 這種兩三個字母一個音的，不能切開：chick|en、kitch|en。|三個子音在中間時，看哪兩個常一起出現（hun|dred 的 dr、prob|lem 的 bl）。
+@err 把 ck 切開（chic|ken）。|每一節都唸重音，聽起來斷斷續續。|pumpkin 拼成 pumkin。
+
+# 36 | 不同音節類型組合字
+## 複合字
+cup|cake 杯子蛋糕 🧁
+pan|cake 鬆餅 🥞
+rain|bow 彩虹 🌈
+rain|coat 雨衣
+mail|box 信箱 📫
+snow|man 雪人 ☃️
+base|ball 棒球 ⚾
+foot|ball 美式足球 🏈
+sun|shine 陽光
+bed|time 睡覺時間
+in|side 裡面
+out|side 外面
+tea|pot 茶壺 🫖
+sea|shell 貝殼
+day|time 白天
+week|end 週末
+## 閉音節 + 字尾 e 或母音組合
+rep|tile 爬蟲類
+mis|take 錯誤
+es|cape 逃跑
+in|vite 邀請
+ex|plode 爆炸
+com|plete 完成的
+sea|son 季節
+rea|son 理由
+pea|nut 花生 🥜
+ex|plain 解釋
+## 對比
+@syll
+@trans sun|rise pine|cone hail|storm road|side main|land
+@sent I see a rainbow!
+@sent The snowman has a hat.
+@sent We play baseball on the weekend.
+@sent It is bedtime.
+@sent Get the teapot.
+@sent I like peanuts.
+@sent Get your raincoat.
+@sent The mailbox is outside.
+@sent It is a mistake.
+@sent Explain it to me.
+@sent We can escape!
+@sent Summer is my best season.
+@sent I invite you to the party.
+@sent Come inside!
+@goal 讀出由不同音節類型組成的雙音節字：先切開，再判斷每一節是閉音節、字尾 e 還是母音組合，用對的規則讀。
+@how 複合字最好切：兩個認得的字合起來（rain + bow）。|字尾 e 和母音組合不能拆開：base|ball 的 a_e、rain|coat 的 ai、oa 留在同一節。|拆音節頁的答案會顯示每一節的類型，請學生說出來。
+@err base|ball 讀成 /bæs/（忘了字尾 e）。|把母音組合切開（ra|in）。|escape 的 es 唸太重。
+
+# 37 | 三音節長字
+## 三音節
+fan|tas|tic 太棒了
+Sat|ur|day 星期六
+un|der|stand 了解
+ba|nan|a 香蕉 🍌
+to|ma|to 番茄 🍅
+po|ta|to 馬鈴薯 🥔
+an|i|mal 動物
+fam|i|ly 家人
+com|pu|ter 電腦 🖥️
+ham|bur|ger 漢堡
+di|no|saur 恐龍 🦕
+um|brel|la 雨傘 ☂️
+vol|ca|no 火山 🌋
+Sep|tem|ber 九月
+Oc|to|ber 十月
+No|vem|ber 十一月
+De|cem|ber 十二月
+im|por|tant 重要的
+yes|ter|day 昨天
+re|mem|ber 記得
+cu|cum|ber 小黃瓜 🥒
+hol|i|day 假日
+la|dy|bug 瓢蟲 🐞
+but|ter|fly 蝴蝶 🦋
+pine|ap|ple 鳳梨 🍍
+## 對比
+@syll
+@trans in|ter|net hos|pi|tal cap|i|tal pel|i|can un|der|line
+@sent I ate a banana and a cucumber.
+@sent I remember the dinosaur.
+@sent It is fantastic!
+@sent Yesterday was Saturday.
+@sent The butterfly is on the pineapple.
+@sent My family is on a holiday.
+@sent Get the umbrella.
+@sent I understand.
+@sent The volcano is hot.
+@sent A ladybug is an insect.
+@sent I like potato salad.
+@sent The animal is big.
+@sent The computer is important.
+@sent December is cold.
+@goal 讀出三個音節的長字：先圈母音數音節，再切，找出重音那一節，其他節弱讀。
+@how 母音數 = 音節數（不算字尾不發音的 e）。|先切 V|CV，不像字再改 VC|V；兩個子音就從中間切。|重音那一節唸大聲、拉長；其他節輕輕帶過，常唸成 /ə/（ba-NAN-a）。
+@err 每一節都一樣重。|ba|nan|a 唸成 /ˈbeɪ.næn.eɪ/。|把 ur、er 切開。
+
+# 38 | 總複習一：一個音節的字
+@review 17 18 19 20 21 22 25 26 27 28 29 30 31
+@sent The snake is on the cake.
+@sent The queen has a green dress.
+@sent The goat is on the boat.
+@sent The king can sing in the spring.
+@sent The shark has sharp teeth.
+@sent The cow is in the brown barn.
+@sent The bird is on the fern.
+@sent I found a coin in the sand.
+@sent The child is kind.
+@sent Throw the ball to the boy.
+@sent The sheep ate the green grass.
+@sent The night is dark.
+@goal 複習第 17～31 堂的單音節字：長母音、母音組合、子音組合、二合字母、字尾整塊、r 控制、其他母音。聽音拼寫和紙筆聽寫是本堂重點。
+@how 範圍固定「已學全部」。|聽音拼寫選「選拼法」：同一個音有好幾種拼法（/eɪ/ = a_e、ai、ay），請學生說出為什麼選這個。|分類活動挑全班錯最多的那一組再做一次。
+@err 同音不同拼法搞混（rain／rane）。|r 控制母音拼錯（bird／burd）。|字尾 e 忘了寫。
+
+# 39 | 總複習二：長字聽寫
+@review 23 32 33 34 35 36 37
+@trans ban|dit dis|miss ex|pect in|sist sub|ject ad|mit mod|est pub|lic sus|pect up|hill
+@sent The rabbit is in the basket.
+@sent I remember the sunset.
+@sent The kitten jumped on the blanket.
+@sent We had a picnic on Saturday.
+@sent Get the umbrella. It rained.
+@sent The dinosaur is fantastic.
+@sent The dentist is busy.
+@sent My family played baseball.
+@goal 複習第 23、32～37 堂的長字；練習沒學過的雙音節字：聽音 → 拆音節 → 每一節拼 → 合起來寫。
+@how 長字聽寫四步：老師唸字 → 學生拍手數音節 → 一節一節說出拼法 → 寫下來。|新字遷移用沒教過的雙音節字，先拆再讀。|期末過關前，把錯最多的字放進 VocabMaster 回家複習。
+@err 聽寫漏掉弱讀的音節（pumpkin 寫成 pumkin）。|雙子音只寫一個（rabit）。|-ed 依聲音寫成 t 或 d。
+
+# 40 | 期末過關
+@goal 期末過關：看字唸並說中文 50 對 45、聽寫 30 對 24（含 10 個沒學過的雙音節字）、拆音節 10 對 8。
+@how 看字唸一對一做，其他項目全班一起做。|聽寫寫在紙上，老師收回批改後把分數填進來。|按「複製結果」貼進紀錄表。
+@err 沒過的項目重練後再考。|拆音節只要切的位置對就算對，重音另外記。

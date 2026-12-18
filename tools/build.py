@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""把 src/ 組成可直接開的網站（index.html、兩個教學頁、js/、shared/）。
+
+用法：
+  python3 tools/build.py            # 組網站
+  python3 tools/build.py --data     # 先重新產生第 3～5 段字表（src/p35/data3.js），再組網站
+                                    # （需要 pip install cmudict）
+  python3 tools/build.py --inline   # 另外輸出單檔版到 build/（測試用，不放進 git）
+  python3 tools/build.py --audio 資料夾   # 從 Phonicademy 音檔包的 phonemes 資料夾重新放入聲音
+
+聲音只嵌在兩個教學頁的 js 裡，不另存成音檔或獨立檔案（Phonicademy 授權不允許單獨散布）。
+沒給 --audio 時，沿用現有 js/lessons-*.js 裡已嵌好的聲音。
+"""
+import json, os, subprocess, sys, html
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(R, 'src')
+rd = lambda *p: open(os.path.join(SRC, *p), encoding='utf8').read()
+
+def wr(rel, text):
+    p = os.path.join(R, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf8').write(text)
+
+if '--data' in sys.argv:
+    subprocess.run([sys.executable, os.path.join(SRC, 'p35', 'emit.py')], check=True)
+
+# ---------- shared/pictures.js ----------
+ns = {}
+exec(rd('shared', 'pictures_words.py'), ns)
+exec(rd('shared', 'pictures_svg.py'), ns)
+wr('shared/pictures.js',
+   '/* 共用圖卡：XPIC 是「字 → emoji 或 svg:名稱」，只補原本沒有圖的字；XSVG 是自繪圖。\n'
+   '   要加圖，改 src/shared/pictures_words.py 或 pictures_svg.py，再跑 tools/build.py。 */\n'
+   'const XPIC=' + json.dumps(ns['XPIC'], ensure_ascii=False) + ';\n'
+   'const XSVG=' + json.dumps(ns['XSVG'], ensure_ascii=False) + ';\n')
+
+# ---------- shared/lessons.js（40 堂清單） ----------
+node = r"""
+const fs=require('fs');
+const a=new Function(fs.readFileSync(process.argv[1],'utf8')+';return LS')();
+const b=new Function(fs.readFileSync(process.argv[2],'utf8')+';return LS3')();
+console.log(JSON.stringify([...a,...b].map(x=>({n:x.n,b:x.b,t:x.t}))));
+"""
+ALL40 = json.loads(subprocess.run(['node', '-e', node, os.path.join(SRC, 'p12', 'data.js'), os.path.join(SRC, 'p35', 'data3.js')],
+                                  capture_output=True, text=True, check=True).stdout)
+assert [x['n'] for x in ALL40] == list(range(1, 41)), '堂次不連續'
+wr('shared/lessons.js', '/* 40 堂清單（由 tools/build.py 產生） */\nconst ALL40=' + json.dumps(ALL40, ensure_ascii=False) + ';\n')
+
+# ---------- shared/style.css ----------
+wr('shared/style.css', rd('shared', 'style.css'))
+
+# ---------- 預設聲音（只嵌在教學頁裡） ----------
+import re
+SFX_KEYS = {
+    'lessons-01-16': 'a b c d e f g h i j l m n o p qu r s t u v w x y z'.split(),
+    'lessons-17-40': ('ai ar aw b c ch d ee f g i igh j k l m n ng nk oa oi oo oo-book or ow p r s sh t th '
+                      'th-voiced u u-e ur w z').split(),
+}
+SFX_RE = re.compile(r'/\*SFX-BEGIN\*/\nconst SFXD=(\{.*?\});\n', re.S)
+
+def load_sfx(out):
+    keys = SFX_KEYS[out]
+    if '--audio' in sys.argv:
+        import base64
+        d = sys.argv[sys.argv.index('--audio') + 1]
+        return {k: 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(d, k + '.mp3'), 'rb').read()).decode() for k in keys}
+    old = os.path.join(R, 'js', out + '.js')
+    m = SFX_RE.search(open(old, encoding='utf8').read()) if os.path.exists(old) else None
+    if not m:
+        sys.exit(f'js/{out}.js 裡找不到聲音，請用 --audio 指定 Phonicademy 音檔包的 phonemes 資料夾')
+    d = json.loads(m.group(1))
+    missing = [k for k in keys if k not in d]
+    if missing:
+        sys.exit(f'js/{out}.js 少了聲音 {missing}，請用 --audio 重新放入')
+    return {k: d[k] for k in keys}
+
+def sfx_block(out):
+    return ('/* Phonics sounds: Phonicademy (phonicademy.com) — Phonicademy Audio License 2.1。\n'
+            '   這些聲音只內建在本網頁使用，屬於 Phonicademy，不在本專案的分享範圍內，不可另外取出、下載或散布，也不可用來訓練 AI。 */\n'
+            '/*SFX-BEGIN*/\nconst SFXD=' + json.dumps(load_sfx(out), separators=(',', ':')) + ';\n/*SFX-END*/\n'
+            "const SFXALIAS={q:'qu',k:'c'};\nconst sfxOf=c=>SFXD[c]||SFXD[SFXALIAS[c]]||null;\n")
+
+# ---------- 兩個教學頁 ----------
+APPLY = ('/* 共用圖卡 */\nfor(const w in XPIC)if(ZH[w]&&!PIC[w])PIC[w]=XPIC[w];\n')
+SVGAPPLY = 'Object.assign(SVG,XSVG);\n'
+
+def head(title, desc):
+    return f'''<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+'''
+
+PAGES = [
+    dict(out='lessons-01-16', title='百宏自然拼讀 第 1～16 堂', desc='第 1～2 段：字母大小寫與字母音、短母音與 CVC。',
+         body=rd('p12', 'body.html'),
+         js=[('p12', 'data.js'), 'APPLY', ('p12', 'app1.js'), 'SVG', ('p12', 'app2.js'), ('p12', 'app3.js'), ('p12', 'app4.js'), ('p12', 'app5.js'),
+             ('shared', 'tools.js'), ('p12', 'boot.js')]),
+    dict(out='lessons-17-40', title='百宏自然拼讀 第 17～40 堂', desc='第 3～5 段：長母音、子音組合、字尾、拆音節與總複習。',
+         body=rd('p35', 'body.html'),
+         js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), 'SVG'] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
+            [('shared', 'tools.js'), ('p35', 'boot.js')]),
+]
+SCRIPTS = ['shared/pictures.js', 'shared/lessons.js']
+for P in PAGES:
+    body = P['body']
+    assert body.startswith('</style>\n</head>\n'), P['out']
+    body = body[len('</style>\n</head>\n'):]
+    js = '{\n' + sfx_block(P['out']) + ''.join(APPLY if f == 'APPLY' else SVGAPPLY if f == 'SVG' else rd(*f) for f in P['js']) + '\n}\n'
+    wr('js/' + P['out'] + '.js', js)
+    tags = ''.join(f'<script src="{s}"></script>\n' for s in SCRIPTS + ['js/' + P['out'] + '.js'])
+    page = head(P['title'], P['desc']) + '</head>\n' + body + rd('shared', 'floats.html') + tags + '</body>\n</html>\n'
+    wr(P['out'] + '.html', page)
+    if '--inline' in sys.argv:
+        t = page
+        for s in SCRIPTS + ['js/' + P['out'] + '.js']:
+            t = t.replace(f'<script src="{s}"></script>', '<script>\n' + open(os.path.join(R, s), encoding='utf8').read() + '</script>')
+        t = t.replace('<link rel="stylesheet" href="shared/style.css">', '<style>' + rd('shared', 'style.css') + '</style>')
+        wr('build/' + P['out'] + '.html', t)
+
+# ---------- 首頁 ----------
+BLK = {1: '字母大小寫與常見發音', 2: '短母音、CVC', 3: '長母音、字尾 e、母音組合', 4: '子音組合、字尾整塊、音節', 5: '總複習、長字聽寫'}
+cards = ''
+for b in range(1, 6):
+    pg = 'lessons-01-16.html' if b <= 2 else 'lessons-17-40.html'
+    items = ''.join(f'<a class="lc{" test" if x["n"] % 8 == 0 else ""}" href="{pg}#n={x["n"]}"><b>{x["n"]}</b><span>{html.escape(x["t"])}</span></a>'
+                    for x in ALL40 if x['b'] == b)
+    cards += f'<section class="bk"><h2>第 {b} 段<small>第 {(b-1)*8+1}～{b*8} 堂 · {BLK[b]}</small></h2><div class="grid">{items}</div></section>\n'
+home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂課的上課投影網頁。') + '''<style>
+.home-top{max-width:1240px;margin:auto;padding:22px 16px 8px}
+.home-top h1{margin:0 0 4px}
+.bk{max-width:1240px;margin:18px auto;padding:0 16px}
+.bk h2{margin:0 0 10px;font-size:24px}.bk h2 small{font-size:15px;font-weight:700;opacity:.7;margin-inline-start:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lc{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:var(--card,#fff);color:inherit;text-decoration:none;border:2px solid rgba(0,0,0,.08);box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.lc b{font-size:28px;line-height:1}.lc span{font-size:15px;line-height:1.3}
+.lc:hover,.lc:focus-visible{border-color:currentColor}
+.lc.test{background:#fff4cc}
+</style>
+</head>
+<body>
+<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用。點一堂課就會打開那一堂；每堂 90 分鐘的流程在頁面下方「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂）。</p></div></header>
+''' + cards + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
+<footer class="muted credit">Phonics sounds: Phonicademy (phonicademy.com)</footer></div>
+</body>
+</html>
+'''
+wr('index.html', home)
+print('ok', len(ALL40), '堂')

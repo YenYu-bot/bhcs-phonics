@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百宏自然拼讀 第 1～16 堂</title>
+<meta name="description" content="第 1～2 段：字母大小寫與字母音、短母音與 CVC。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+<header>
+  <div class="top"><h1>百宏自然拼讀 · 第 1～2 段</h1><p>第 1～16 堂 · 上課投影用</p></div>
+  <nav class="lessons" id="lessons" aria-label="堂次"></nav>
+</header>
+<div class="wrap">
+  <div class="headrow"><div><h2 id="wt"></h2><div class="sky" id="wsky"></div></div>
+    <div class="scope hide" id="scope"><span class="muted">範圍</span><button data-sc="this">本堂</button><button data-sc="all">已學全部</button></div></div>
+  <div class="acts" id="acts" role="tablist"></div>
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <details class="notes" id="notes"><summary>教師提示與 90 分鐘流程</summary><div id="notesBody"></div></details>
+  <p class="muted">單字與句子用電腦英文語音播放（美式）。單獨的字母音（如 /æ/、/b/）用內建的預設音檔播放；老師也可以在字母卡錄自己的聲音取代。the 和 a 會放在 the cat、a cat 這樣的短語裡唸。音標用 KK 與 IPA 共通的寫法。圖卡以 emoji 為主，沒有合適 emoji 的字用簡單自繪圖。</p>
+  <footer class="muted credit">Phonics sounds: Phonicademy (phonicademy.com)</footer>
+</div>
+<div class="floats" id="floats">
+  <div class="fl hide" id="fTimer"><h3>計時器 <button data-close="timer">收起</button></h3>
+    <div class="clock" id="clock">01:00</div>
+    <div class="row center"><button data-t="30">30 秒</button><button data-t="60">1 分</button><button data-t="180">3 分</button><button data-t="300">5 分</button><button id="tPlus">+10 秒</button></div>
+    <div class="row center" style="margin-top:6px"><button class="pri" id="tGo">開始</button><button id="tReset">重設</button></div></div>
+  <div class="fl hide" id="fScore"><h3>分組計分 <button data-close="score">收起</button></h3>
+    <div class="row" style="margin-bottom:6px"><label for="teamN">組數</label><select id="teamN"><option>2</option><option>3</option><option>4</option></select><span class="spacer"></span><button id="sReset">歸零</button></div>
+    <div class="teams" id="teams"></div></div>
+  <div class="fl hide" id="fPick"><h3>抽號碼 <button data-close="pick">收起</button></h3>
+    <div class="pick" id="pickOut">?</div>
+    <div class="row"><label for="pickMax">1 到</label><input id="pickMax" type="number" min="2" max="60" value="12" style="width:5em"><label><input type="checkbox" id="pickNo" checked> 不重複</label></div>
+    <label for="pickNames" class="muted">或貼上名單（一行一位，有名單就抽名字）</label>
+    <textarea id="pickNames"></textarea>
+    <div class="row" style="margin-top:6px"><button class="pri" id="pickGo">抽</button><button id="pickReset">重新開始</button><span class="muted" id="pickLeft"></span></div></div>
+</div>
+<div class="dock"><div class="row">
+  <button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button>
+  <span class="spacer"></span>
+  <button id="slow" aria-pressed="false">慢速語音</button><button id="fsDn" aria-label="字變小">字 −</button><button id="fsUp" aria-label="字變大">字 ＋</button><button id="full">全螢幕</button>
+</div></div>
+<div class="toast hide" id="toast" role="status"></div>
+<script src="shared/pictures.js"></script>
+<script src="shared/lessons.js"></script>
+<script src="js/lessons-01-16.js"></script>
+</body>
+</html>

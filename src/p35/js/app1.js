@@ -6,7 +6,11 @@ const teach=L=>(L.fam||[]).flatMap(f=>f[1]);
 const taughtTo=n=>[...new Set(LS.filter(L=>L.n<=n).flatMap(teach))];
 const reviewWords=L=>[...new Set(L.review.flatMap(n=>teach(LBY[n])))];
 const ALLW=taughtTo(40);
-const sp=w=>SPLIT[w]||w;              /* 有音節線的寫法 */
+const spW=w=>SPLIT[w]||w;             /* 拼讀規則的切法（fam|i|ly）：判斷母音唸長還是短用 */
+/* 網站顯示的切法：唸音切法，和 VocabMaster 一樣（fa-mi-ly、ba-na-na、ca-bin） */
+const BCUT=w=>{const b=typeof BEATS==='object'&&BEATS[w];if(!b)return null;const ps=b.split('-');if(ps.join('').toLowerCase()!==w.toLowerCase())return null;const c=[];let k=0;ps.slice(0,-1).forEach(p=>{k+=p.length;c.push(k)});return c};
+const sp=w=>{const c=BCUT(w);if(!c)return spW(w);let a=0;const o=[];[...c,w.length].forEach(x=>{o.push(w.slice(a,x));a=x});return o.join('|')};
+const sameCut=w=>sp(w).toLowerCase()===spW(w).toLowerCase();
 const spDot=w=>sp(w).replace(/\|/g,'·');
 const sightOf=L=>L.sight&&L.sight.length?L.sight:Object.keys(SIGHTN).filter(s=>SIGHTN[s]<=L.n&&s!=='i');
 const isSight=(w,n)=>{const k=w.toLowerCase();return SIGHTN[k]!=null&&SIGHTN[k]<=n};
@@ -81,14 +85,14 @@ function flowOf(L){
   return r;
 }
 function render(){
-  const L=curL();if(!L.acts.includes(S.a))S.a=L.acts[0];
+  const L=curL();if(!L.acts.includes(S.a)||(isSelf()&&/^test/.test(S.a)))S.a=L.acts.find(a=>!(isSelf()&&/^test/.test(a)));
   {const mine=new Set(LS.map(x=>x.n)),pg=b=>b<=2?'lessons-01-16.html':'lessons-17-40.html';
    $('lessons').innerHTML=`<a class="home" href="index.html">首頁</a>`+[1,2,3,4,5].map(b=>`<div class="blk"><span>第 ${b} 段</span>${ALL40.filter(x=>x.b===b).map(x=>mine.has(x.n)?`<button class="${x.n===S.n?'on':''}" data-n="${x.n}" aria-current="${x.n===S.n}">${x.n}<small>${esc(x.t)}</small></button>`:`<a class="ext" href="${pg(b)}#n=${x.n}">${x.n}<small>${esc(x.t)}</small></a>`).join('')}</div>`).join('');
    const on=$('lessons').querySelector('.on');if(on&&!render._sc){render._sc=1;$('lessons').scrollLeft=Math.max(0,on.offsetLeft-80)}
    try{if(location.hash!=='#n='+S.n)history.replaceState(null,'','#n='+S.n)}catch(e){}}
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=BT[L.b];
-  $('acts').innerHTML=actsHTML(L);
+  $('acts').innerHTML=actsHTML(L);nowHTML(L);
   const canScope0=SCOPED.includes(S.a)&&!noTeach(L)&&L.n!==17;
   const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));
   $('scope').classList.toggle('hide',!canScope);
@@ -112,7 +116,10 @@ document.addEventListener('click',e=>{
 });
 /* 字母格：依美式發音對齊的拼法單位 */
 const KCLS={c:'',v:'v',vl:'vl',r:'r',x:'x',sfx:'sfx',w:'w',b:'sep'};
-function tileUnits(w){const s=SEG3[w];if(s)return s;return [...w].map(ch=>[ch,'',/[aeiou]/.test(ch)?'v':'c',ch])}
+function tileUnits(w){const s=SEG3[w];if(!s)return [...w].map(ch=>[ch,'',/[aeiou]/.test(ch)?'v':'c',ch]);
+  /* 音節分界點放在唸音切法的位置；切點落在一個拼法單位中間（glas-ses 的 ss）就照原本的 */
+  const c=BCUT(w);if(!c||sameCut(w))return s;const u=s.filter(x=>x[2]!=='b');let k=0;const E=[];u.forEach(x=>{k+=x[0].replace(/_/g,'').length;E.push(k)});
+  if(!c.every(x=>E.includes(x)))return s;const o=[];k=0;u.forEach(x=>{o.push(x);k+=x[0].replace(/_/g,'').length;if(c.includes(k))o.push(['|','','b','|'])});return o}
 const tilesHTML=(w,opt={})=>{const u=tileUnits(w);let ti=-1;const chg=opt.chg||[];
   return `<div class="tiles ${opt.joined?'joined':''}">${u.map(x=>{if(x[2]==='b')return `<div class="tile sep" aria-hidden="true"><b>·</b><i></i></div>`;ti++;
     const lk=x[3]==='e_'?' lk':'';const sil=x[2]==='x';

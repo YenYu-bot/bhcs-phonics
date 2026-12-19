@@ -75,14 +75,14 @@ function curWords(L){
 }
 
 function render(){
-  const L=curL();if(!L.acts.includes(S.a))S.a=L.acts[0];
+  const L=curL();if(!L.acts.includes(S.a)||(isSelf()&&/^test/.test(S.a)))S.a=L.acts.find(a=>!(isSelf()&&/^test/.test(a)));
   {const mine=new Set(LS.map(x=>x.n)),pg=b=>b<=2?'lessons-01-16.html':'lessons-17-40.html';
    $('lessons').innerHTML=`<a class="home" href="index.html">首頁</a>`+[1,2,3,4,5].map(b=>`<div class="blk"><span>第 ${b} 段</span>${ALL40.filter(x=>x.b===b).map(x=>mine.has(x.n)?`<button class="${x.n===S.n?'on':''}" data-n="${x.n}" aria-current="${x.n===S.n}">${x.n}<small>${esc(x.t)}</small></button>`:`<a class="ext" href="${pg(b)}#n=${x.n}">${x.n}<small>${esc(x.t)}</small></a>`).join('')}</div>`).join('');
    const on=$('lessons').querySelector('.on');if(on&&!render._sc){render._sc=1;$('lessons').scrollLeft=Math.max(0,on.offsetLeft-80)}
    try{if(location.hash!=='#n='+S.n)history.replaceState(null,'','#n='+S.n)}catch(e){}}
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=L.b===1?'第 1 段：26 個字母的大小寫與常見發音':'第 2 段：短母音與 CVC';
-  $('acts').innerHTML=actsHTML(L);
+  $('acts').innerHTML=actsHTML(L);nowHTML(L);
   const canScope0=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
   const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));
   $('scope').classList.toggle('hide',!canScope);

@@ -6,7 +6,7 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 const w=dom.window;const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s);let cards=0,emo=0,svg=0,zhp=0,blank=0,emptysvg=0;
  for(let n=first;n<=last;n++){q(`[data-n="${n}"]`).click();const tabs=[...d.querySelectorAll('#acts [data-a]')].map(b=>b.dataset.a);
-  for(const a of ['cards','sounds']){const b=q(`#acts [data-a="${a}"]`);if(!b)continue;b.click();
+  for(const a of ['cards','sounds']){const b=q(`#acts [data-a="${a}"]`);if(!b)continue;b.click();if(a==='cards'){q('[data-cv="all"]')?.click();q('#scope [data-sc="this"]')?.click()}
    for(const c of d.querySelectorAll('.wc')){cards++;const p=c.querySelector('.pic');if(!p){blank++;continue}
     if(p.classList.contains('zhp')){zhp++;if(!p.textContent.trim())blank++}else if(p.querySelector('svg'))svg++;else if(p.querySelector('.svgp')){emptysvg++}else if(p.textContent.trim())emo++;else blank++}}}
  console.log(file.split('/')[2],{cards,emo,svg,zhp,blank,emptysvg,errs:errs.slice(0,3)});},1500);

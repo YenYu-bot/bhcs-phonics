@@ -14,9 +14,13 @@ setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s);
   // 切在一個拼法單位中間 → 說出那個單位
   const units=(DD.SEG3[t]||[]).filter(x=>x[2]!=='b'&&x[0].replace(/_/g,'').length>=2);let k=0,cutIn=null;for(const x of (DD.SEG3[t]||[]).filter(x=>x[2]!=='b')){const s=x[0].replace(/_/g,'');if(s.length>=2&&k>0){cutIn=[k+1,s];break}k+=s.length}
   if(cutIn){q(`[data-g="${cutIn[0]}"]`).click();q('#syGo').click();const fb=q('#syFb').textContent;if(!fb.includes(cutIn[1])&&!fb.includes('刀'))bad.push('inside msg '+t+' '+fb);else inside++;if(!q('.gap.bad')&&fb.includes(cutIn[1]))bad.push('no red gap '+t);q(`[data-g="${cutIn[0]}"]`).click()}
-  // 切成唸音切法 → 接受
+  // 切成唸音切法 → 對；拼讀規則的切法也接受（上面）
   const bt=BEATS[t];let p0=0;for(const p of bt.split('-').slice(0,-1)){p0+=p.length;q(`[data-g="${p0}"]`).click()}q('#syGo').click();
-  if(!q('#syW [data-k]'))bad.push('not accepted '+t+' '+bt);if(bt.replace(/-/g,'|')!==DD.SPLIT[t]){spoken++;if(!q('#syFb').textContent.includes('聽音拍節'))bad.push('no explain '+t)}
+  if(!q('#syW [data-k]'))bad.push('not accepted '+t+' '+bt);if(bt.replace(/-/g,'|').toLowerCase()!==DD.SPLIT[t].toLowerCase()){spoken++}
   q(`#syW [data-k="${DD.SYL3[t].s}"]`).click();{const fb=q('#syFb').textContent.toLowerCase();if(!fb.includes(bt)&&!fb.includes(bt.replace(/-/g,'·')))bad.push('finish no beat '+t)}
-  if(/fa-mi-ly|fa·mi·ly|ba-na-na|ba·na·na/.test(q('#syFb').textContent))bad.push('open short vowel '+t);seen++}
+  if(t==='family'&&!/fa-mi-ly/.test(q('#syFb').textContent))bad.push('family not fa-mi-ly');seen++}
+ // 切成拼讀規則的切法（fam|i|ly）也算對，並說明唸音切法
+ for(let r=0;r<40;r++){q('#syNext').click();const t=w.__s.at(-1);const n=DD.SYL3[t].p.length;q(`#syBeats [data-b="${n}"]`).click();
+  const wr=DD.SPLIT[t];if(wr.replace(/\|/g,'-').toLowerCase()===BEATS[t].toLowerCase())continue;let k=0;for(const p of wr.split('|').slice(0,-1)){k+=p.length;q(`[data-g="${k}"]`).click()}q('#syGo').click();
+  if(!q('#syW [data-k]'))bad.push('written not accepted '+t);if(!q('#syFb').textContent.includes('拼讀規則')||!q('#syFb').textContent.includes(BEATS[t]))bad.push('written msg '+t)}
  console.log('rounds',seen,'spoken-diff',spoken,'inside-checked',inside,'bad',bad.length,bad.slice(0,10));process.exit(0)},400);

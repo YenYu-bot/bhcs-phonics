@@ -33,12 +33,47 @@ function actsHTML(L){
   const m=mainOf(L);
   const nm=a=>a==='quest'&&L.b===1?'口頭合音':ACTN[a];
   const btn=(a,i)=>`<button role="tab" aria-selected="${a===S.a}" class="${a===S.a?'on':''}" data-a="${a}">${i!=null?`<span class="stepn">${i+1}</span>`:''}${nm(a)}</button>`;
-  if(!m)return L.acts.map(a=>btn(a)).join('');
-  const more=L.acts.filter(a=>!m.includes(a));const open=more.includes(S.a)||!!S.more;
-  return `<span class="actlbl">上課主線</span>${m.map((a,i)=>btn(a,i)).join('')}${more.length?`<button class="moreT" id="moreT" aria-expanded="${open}">更多練習（${more.length}）${open?'▲':'▼'}</button>
+  const acts=isSelf()?L.acts.filter(a=>!/^test/.test(a)):L.acts;/* 學生練習不顯示過關測驗 */
+  if(!m)return acts.map(a=>btn(a)).join('');
+  const more=acts.filter(a=>!m.includes(a));const open=more.includes(S.a)||!!S.more;
+  return `<span class="actlbl">上課主線</span>${m.filter(a=>acts.includes(a)).map((a,i)=>btn(a,i)).join('')}${more.length?`<button class="moreT" id="moreT" aria-expanded="${open}">更多練習（${more.length}）${open?'▲':'▼'}</button>
   <div class="moreacts ${open?'':'hide'}" id="moreActs"><span class="actlbl">更多練習：時間夠、分組或回家再做</span>${more.map(a=>btn(a)).join('')}</div>`:''}`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('#moreT');if(!b)return;S.more=!(b.getAttribute('aria-expanded')==='true');$('acts').innerHTML=actsHTML(curL())});
+document.addEventListener('click',e=>{const b=e.target.closest('#moreT');if(!b)return;S.more=!(b.getAttribute('aria-expanded')==='true');$('acts').innerHTML=actsHTML(curL());nowHTML(curL())});
 const flowMin=rows=>rows.reduce((s,r)=>s+(parseInt(r[1],10)||0),0);
 function flowHTML(rows,L){if(L&&routeOf(L))rows=routeOf(L);const sum=flowMin(rows);const m=L?mainOf(L):null;
   return `<h4>${LESSON_MIN} 分鐘流程（對應本頁活動）</h4><ol>${rows.map(r=>`<li>${esc(r[0])}　${esc(r[1])}：${esc(r[2])}${r[3]&&m&&!m.includes(r[3])?'':''}</li>`).join('')}</ol>${m?'<p class="muted" style="margin:0">「上課主線」的按鈕就是照這個順序排的；其他活動在「更多練習」。</p>':''}<p class="muted" style="margin:0 0 8px">合計 ${sum} 分鐘${sum!==LESSON_MIN?`（<b class="fail">和 ${LESSON_MIN} 分鐘不合</b>）`:''}</p>`}
+
+/* ========== 現在做什麼／下一步 ========== */
+function nowHTML(L){const bar=$('nowbar');if(!bar)return;const r=routeOf(L);const m=mainOf(L);
+  if(!r||!m||(isSelf()&&/^test/.test(S.a))){bar.classList.add('hide');bar.innerHTML='';return}
+  const rows=r.filter(x=>x[3]&&L.acts.includes(x[3])&&!(isSelf()&&/^test/.test(x[3])));
+  const i=rows.findIndex(x=>x[3]===S.a);bar.classList.remove('hide');
+  if(i<0){bar.innerHTML=`<span class="muted">這是「更多練習」的活動。</span><button id="nowBack">回到上課主線</button>`;return}
+  const cur=rows[i],nx=rows[i+1],pv=rows[i-1];
+  bar.innerHTML=`<div class="now"><span class="lbl">現在 ${i+1}/${rows.length}</span><b>${esc(cur[0])}</b>${isSelf()?'':`<span class="muted">${esc(cur[1])}</span>`}<span class="muted desc">${esc(cur[2])}</span></div>
+   <div class="row">${pv?`<button id="nowPrev" data-go="${pv[3]}">← ${esc(pv[0])}</button>`:''}${nx?`<button class="pri" id="nowGo" data-go="${nx[3]}">下一步：${esc(nx[0])} →</button>`:'<span class="muted">這是最後一步</span>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#nowGo,#nowPrev,#nowBack');if(!b)return;window.speechSynthesis?.cancel?.();
+  S.a=b.id==='nowBack'?mainOf(curL())[0]:b.dataset.go;render();document.getElementById('nowbar')?.scrollIntoView?.({block:'nearest'})});
+
+/* ========== 上課投影／學生練習 ========== */
+function setMode(m){UI.mode=m;gstore.set('mode',m);document.body.classList.toggle('self',m==='self');
+  document.querySelectorAll('#modeSw [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m))});
+  const notes=$('notes'),head=document.querySelector('.headrow');if(notes&&head){if(m==='class')head.after(notes)}
+  if(m==='self')document.getElementById('sndTip')?.remove();
+  if(typeof curL==='function'&&S.n)render()}
+(function(){
+  const top=document.querySelector('header .top');
+  if(top&&!$('modeSw')){const sw=document.createElement('div');sw.id='modeSw';sw.className='modesw';sw.setAttribute('role','group');sw.setAttribute('aria-label','使用方式');
+    sw.innerHTML='<button data-mode="class">上課投影</button><button data-mode="self">學生練習</button>';top.append(sw);
+    sw.onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)}}
+  const st=$('stage');if(st&&!$('nowbar')){const n=document.createElement('div');n.id='nowbar';n.className='nowbar hide';n.setAttribute('aria-live','polite');st.before(n)}
+  const notes=$('notes');if(notes){notes.querySelector('summary').textContent='教師提示與 90 分鐘流程（按這裡展開）'}
+  $('toolsT')?.addEventListener('click',e=>{const t=$('tools');const open=t.classList.toggle('hide');e.currentTarget.setAttribute('aria-expanded',String(!open));e.currentTarget.classList.toggle('on',!open)});
+  const rec=!!gstore.get('rec',false);document.body.classList.toggle('showrec',rec);
+  $('recT')?.addEventListener('click',e=>{const on=!document.body.classList.contains('showrec');document.body.classList.toggle('showrec',on);gstore.set('rec',on);e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.classList.toggle('on',on);toast(on?'字母卡、聲音卡會顯示錄音按鈕':'錄音按鈕收起來了（錄好的聲音照樣會播）')});
+  if($('recT')){$('recT').setAttribute('aria-pressed',String(rec));$('recT').classList.toggle('on',rec)}
+  document.body.classList.toggle('self',isSelf());
+  document.querySelectorAll('#modeSw [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===UI.mode);b.setAttribute('aria-pressed',String(b.dataset.mode===UI.mode))});
+  const head=document.querySelector('.headrow');if(notes&&head&&!isSelf())head.after(notes);
+})();

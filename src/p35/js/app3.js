@@ -7,7 +7,7 @@ function actBlend(st,L){
   <div class="row center"><button id="bPrev">上一個字</button><button id="bNext">下一個字</button></div>
   <p class="muted" style="margin:0;text-align:center">一格是一個聲音。灰色格不發音（字尾 e 和它控制的母音用虛線連在一起），點點是音節的分界。老師指著每一格帶學生唸，再按「連起來唸」。</p>`;
   const show=j=>{$('bT').innerHTML=tilesHTML(cur,{ipa,joined:j});const sy=SYL3[cur];
-    $('bZ').innerHTML=(zh?`${picHTML(PIC[cur])} ${esc(ZH[cur]||'')}`:'')+(WIPA[cur]&&ipa?`　<span class="muted en">/${esc(WIPA[cur])}/</span>`:'')+(sy?`<div class="muted" style="font-size:calc(20px*var(--fs))">${sy.p.map((p,k)=>`${k===sy.s?'<b>':''}${esc(p)}${k===sy.s?'</b>':''}（${esc(sy.t[k])}）`).join(' · ')}　粗體是重音<br>${sy.p.length} 拍：${esc(sp(cur).replace(/\|/g,' | '))}${beatOf(cur).toLowerCase()!==sp(cur).toLowerCase().replace(/\|/g,'-')?`　｜　聽音拍節 ${esc(beatOf(cur))}`:''}</div>`:'');
+    $('bZ').innerHTML=(zh?`${picHTML(PIC[cur])} ${esc(ZH[cur]||'')}`:'')+(WIPA[cur]&&ipa?`　<span class="muted en">/${esc(WIPA[cur])}/</span>`:'')+(sy?`<div class="muted" style="font-size:calc(20px*var(--fs))">${sp(cur).split('|').map((p,k)=>`${k===sy.s?'<b>':''}${esc(p)}${k===sy.s?'</b>':''}${sameCut(cur)?`（${esc(sy.t[k])}）`:''}`).join(' · ')}　${sy.p.length} 拍，粗體是重音${sameCut(cur)?'':`<br>拼讀規則的切法：${esc(spW(cur).replace(/\|/g,' | '))}（判斷母音長短用）`}</div>`:'');
     st.querySelectorAll('[data-bw]').forEach(b=>b.classList.toggle('on',b.dataset.bw===cur))};
   st.onclick=e=>{const b=e.target.closest('[data-bw]');if(b){cur=b.dataset.bw;show()}};
   $('bJoin').onclick=()=>{show(true);say(cur)};

@@ -1,7 +1,7 @@
 /* ========== 過關測驗（runTest 在 shared/test.js） ========== */
 const trPool=ns=>[...new Set(ns.flatMap(n=>LBY[n].trans))];
 const longW=ws=>ws.filter(w=>SYL3[w]);
-const sylAns=w=>{const s=SYL3[w];return `<span class="en">${s.p.map((p,k)=>k===s.s?`<u>${esc(p)}</u>`:esc(p)).join(' · ')}</span><div class="muted" style="font-size:.6em">${s.t.map(esc).join('、')}　底線是重音</div>`};
+const sylAns=w=>{const s=SYL3[w];return `<span class="en">${sp(w).split('|').map((p,k)=>k===s.s?`<u>${esc(p)}</u>`:esc(p)).join(' · ')}</span><div class="muted" style="font-size:.6em">${sameCut(w)?s.t.map(esc).join('、')+'　':''}底線是重音${sameCut(w)?'':`；拼讀規則的切法 ${esc(spW(w).replace(/\|/g,' | '))} 也算對`}</div>`};
 const sylPart=(pool,max,need)=>({label:'拆音節',type:'mark',max,need,hint:'學生說出怎麼切、哪一節重讀，再唸出來',gen:()=>shuf(pool).slice(0,max),show:w=>esc(w),answer:sylAns,sayOf:w=>w});
 function blockTest(st,title,msg,ws,trs,extra){
   runTest(st,{title,passMsg:msg,parts:[

@@ -208,3 +208,19 @@ button.rec,.btnlike.rec{background:var(--bad);color:#fff}
 .kind{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
 .kind .n{font-size:calc(28px*var(--fs));font-weight:900}
 .dual{display:grid;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:8px}
+/* ---- 上課投影／學生練習、現在做什麼、老師工具 ---- */
+.modesw{display:flex;gap:4px;margin-inline-start:auto;background:rgba(255,255,255,.5);border-radius:14px;padding:3px}
+.modesw button{min-height:40px;background:transparent;color:var(--bandInk)}
+.modesw button.on{background:var(--bandInk);color:#fff}
+.nowbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:3px solid var(--con);border-radius:16px;padding:8px 14px;background:var(--bg)}
+.nowbar .now{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.nowbar .lbl{background:var(--con);color:light-dark(#fff,#0b1230);border-radius:999px;padding:2px 10px;font-weight:900;font-size:14px}
+.nowbar b{font-size:calc(22px*var(--fs))}
+.tools{display:inline-flex;flex-wrap:wrap;gap:8px}
+.rec-row{display:none!important}
+body.showrec .rec-row{display:flex!important}
+body.self .notes,body.self .teach,body.self .tools,body.self #sndTip,body.self .tier .vm{display:none!important}
+/* 對錯不只靠顏色：加上 ✓ ✗ */
+.opts button.ok::after,.bin.ok::after{content:" ✓";font-weight:900}
+.opts button.no::after,.slot.no::after{content:"✗";font-size:.5em;vertical-align:super;font-weight:900}
+@media (max-width:420px){.sylw .gap{width:14px}.sylw .gap::before{inset:-4px -9px}.modesw{margin-inline-start:0}}

@@ -2,13 +2,14 @@
 function actCards(st,L){
   const words=curWords(L).filter(w=>ZH[w]);
   const withPic=words.filter(w=>PIC[w]),noPic=words.filter(w=>!PIC[w]);const order=[...withPic,...noPic];
-  let hide=store.get('cardHide','none'),big=null;
-  st.innerHTML=`<div class="row"><span class="muted">蓋住：</span>${[['none','都不蓋'],['en','英文'],['zh','中文'],['pic','圖']].map(([k,t])=>`<button data-h="${k}">${t}</button>`).join('')}<span class="spacer"></span><button class="pri" id="cdNext">隨機一張放大</button></div>
-  <div id="cdBig"></div><div class="wcards" id="cdG"></div><p class="muted" style="margin:0">點卡片會唸出來，並打開蓋住的部分。共 ${order.length} 張${noPic.length?`，其中 ${noPic.length} 張是沒有圖的動詞、形容詞等，只看中文`:''}。</p>`;
+  let hide=store.get('cardHide',isSelf()?'none':'zh'),big=null,view=isSelf()?store.get('cardView','all'):store.get('cardView','one');
+  st.innerHTML=`<div class="row">${[['one','一次一張'],['all','全部卡片']].map(([k,t])=>`<button data-cv="${k}">${t}</button>`).join('')}<span class="muted">　蓋住：</span>${[['none','都不蓋'],['en','英文'],['zh','中文'],['pic','圖']].map(([k,t])=>`<button data-h="${k}">${t}</button>`).join('')}<span class="spacer"></span><button class="pri" id="cdNext">下一張</button></div>
+  <div id="cdBig"></div><div class="wcards" id="cdG"></div><p class="muted" style="margin:0">點卡片會唸出來，並打開蓋住的部分。上課投影預設一次一張、蓋住中文，學生先說再翻開。共 ${order.length} 張${noPic.length?`，其中 ${noPic.length} 張是沒有圖的動詞、形容詞等，只看中文`:''}。</p>`;
   const card=(w,open)=>`<button class="wc ${open?'open':''}" data-w="${esc(w)}">${PIC[w]?`<span class="pic ${hide==='pic'&&!open?'cov':''}">${picHTML(PIC[w])}</span>`:`<span class="pic zhp ${(hide==='pic'||hide==='zh')&&!open?'cov':''}">${esc(ZH[w]||'')}</span>`}<span class="en w ${hide==='en'&&!open?'cov':''}">${esc(spDot(w))}</span>${PIC[w]?`<span class="zh ${hide==='zh'&&!open?'cov':''}">${esc(ZH[w])}</span>`:''}</button>`;
-  const drawG=()=>{$('cdG').innerHTML=order.map(w=>card(w,false)).join('');st.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h===hide));
+  const drawG=()=>{if(view==='one'&&!big&&order.length)big=draw('cards'+L.n+S.scope,order);$('cdG').innerHTML=view==='all'?order.map(w=>card(w,false)).join(''):'';st.querySelectorAll('[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h===hide));st.querySelectorAll('[data-cv]').forEach(b=>b.classList.toggle('on',b.dataset.cv===view));$('cdNext').textContent=view==='one'?'下一張':'隨機一張放大';
     $('cdBig').innerHTML=big?`<div class="bigcard">${card(big,false)}</div>`:''};
-  st.onclick=e=>{const h=e.target.closest('[data-h]');if(h){hide=h.dataset.h;store.set('cardHide',hide);drawG();return}
+  st.onclick=e=>{const v=e.target.closest('[data-cv]');if(v){view=v.dataset.cv;store.set('cardView',view);if(view==='all')big=null;drawG();return}
+    const h=e.target.closest('[data-h]');if(h){hide=h.dataset.h;store.set('cardHide',hide);drawG();return}
     const c=e.target.closest('[data-w]');if(c){c.classList.add('open');c.querySelectorAll('.cov').forEach(z=>z.classList.remove('cov'));sayW(c.dataset.w)}};
   $('cdNext').onclick=()=>{big=draw('cards'+L.n+S.scope,order);drawG();sayW(big)};
   drawG();

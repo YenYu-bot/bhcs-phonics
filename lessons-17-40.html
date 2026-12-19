@@ -7,7 +7,7 @@
 <meta name="description" content="第 3～5 段：長母音、子音組合、字尾、拆音節與總複習。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=825906e7">
+<link rel="stylesheet" href="shared/style.css?v=fe58ec48">
 </head>
 <body>
 <header>
@@ -48,14 +48,16 @@
     <div class="row" style="margin-top:6px"><button class="pri" id="pickGo">抽</button><button id="pickReset">重新開始</button><span class="muted" id="pickLeft"></span></div></div>
 </div>
 <div class="dock"><div class="row">
-  <button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button><button data-open="snd">測試聲音</button>
+  <button id="toolsT" class="teach" aria-expanded="false" aria-controls="tools">老師工具</button>
+  <span class="tools hide" id="tools"><button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button><button id="recT" aria-pressed="false">錄音按鈕</button></span>
+  <button data-open="snd">測試聲音</button>
   <span class="spacer"></span>
   <button id="slow" aria-pressed="false">慢速語音</button><button id="fsDn" aria-label="字變小">字 −</button><button id="fsUp" aria-label="字變大">字 ＋</button><button id="full">全螢幕</button>
 </div></div>
 <div class="toast hide" id="toast" role="status"></div>
 <script src="shared/pictures.js?v=1c8fd3cc"></script>
-<script src="shared/beats.js?v=0d4760b4"></script>
+<script src="shared/beats.js?v=f0f106ae"></script>
 <script src="shared/lessons.js?v=bb07bfa4"></script>
-<script src="js/lessons-17-40.js?v=c5c72f26"></script>
+<script src="js/lessons-17-40.js?v=2aa5eb00"></script>
 </body>
 </html>

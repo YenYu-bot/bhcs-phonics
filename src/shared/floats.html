@@ -22,7 +22,9 @@
     <div class="row" style="margin-top:6px"><button class="pri" id="pickGo">抽</button><button id="pickReset">重新開始</button><span class="muted" id="pickLeft"></span></div></div>
 </div>
 <div class="dock"><div class="row">
-  <button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button><button data-open="snd">測試聲音</button>
+  <button id="toolsT" class="teach" aria-expanded="false" aria-controls="tools">老師工具</button>
+  <span class="tools hide" id="tools"><button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button><button id="recT" aria-pressed="false">錄音按鈕</button></span>
+  <button data-open="snd">測試聲音</button>
   <span class="spacer"></span>
   <button id="slow" aria-pressed="false">慢速語音</button><button id="fsDn" aria-label="字變小">字 −</button><button id="fsUp" aria-label="字變大">字 ＋</button><button id="full">全螢幕</button>
 </div></div>

@@ -160,10 +160,12 @@ button.rec,.btnlike.rec{background:var(--bad);color:#fff}
 .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(220px*var(--fs))),1fr));gap:12px;margin-top:10px}
 .bin{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:calc(150px*var(--fs));background:var(--bg);border:3px dashed var(--line);border-radius:18px;padding:10px}
 .bin b{font-size:calc(30px*var(--fs))}.bin span{font-size:calc(22px*var(--fs));font-weight:400;color:var(--soft)}
-.sylw{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:4px;margin:16px 0;font-size:calc(clamp(48px,8vw,96px)*var(--fs))}
+.sylw{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:2px;margin:16px 0;font-size:calc(clamp(34px,8vw,96px)*var(--fs))}
 .sylw .ch{font-family:Andika,sans-serif;padding:0 2px}
-.sylw .gap{width:calc(26px*var(--fs));min-width:0;padding:0;border:0;border-radius:8px;background:color-mix(in srgb,var(--line) 50%,transparent);font-size:inherit;color:var(--vow);line-height:1}
-.sylw .gap.on{background:none}
+.sylw .gap{position:relative;width:calc(18px*var(--fs));min-width:0;min-height:1.2em;padding:0;border:0;border-radius:8px;background:repeating-linear-gradient(to bottom,var(--soft) 0 6px,transparent 6px 12px) center/2px 100% no-repeat;font-size:inherit;color:var(--vow);line-height:1}
+.sylw .gap::before{content:'';position:absolute;inset:-4px -11px}
+.sylw .gap.bad{background:color-mix(in srgb,var(--bad) 30%,transparent);outline:3px solid var(--bad)}
+.sylw .gap.on{background:none;font-weight:900}
 .sylw .sylb{font-family:Andika,sans-serif;font-weight:400;font-size:inherit;display:flex;flex-direction:column;align-items:center;padding:4px 18px;border:3px solid var(--line);border-radius:18px;background:var(--bg)}
 .sylw .sylb small{font-family:inherit;font-size:calc(18px*var(--fs));color:var(--soft)}
 .sylw .sylb.ok{border-color:var(--ok)}
@@ -173,3 +175,24 @@ button.rec,.btnlike.rec{background:var(--bad);color:#fff}
 .blk a.ext{flex:none;color:var(--bandInk);text-decoration:none;opacity:.55;border-radius:14px 14px 0 0;padding:6px 10px 8px;text-align:start;line-height:1.15;font-size:20px;max-width:9.5em}
 .blk a.ext small{display:block;font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk a.ext:hover{opacity:1}
+/* ---- 聲音備援 ---- */
+.sndbar,.readbox,.sndtip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-radius:14px;padding:10px 14px;border:3px solid var(--bad);background:var(--bg)}
+.sndbar b{color:var(--bad)}
+.readbox{border-color:var(--con)}.readbox b{color:var(--con)}
+.readbox .rbw{font-size:calc(40px*var(--fs));font-weight:700}
+.sndtip{border-color:var(--band);background:light-dark(#fff8dc,#2a2a10)}
+.stage.nosnd .opts button,.stage.nosnd .bins button,.stage.nosnd .slots button,.stage.nosnd .sylb,.stage.nosnd .beats button{pointer-events:none;opacity:.35}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;padding:4px 12px;border-radius:999px;border:2px solid var(--line);font-weight:700;font-size:15px}
+.steps li::before{content:counter(st) ". "}
+.steps li.on{border-color:var(--con);background:var(--con);color:light-dark(#fff,#0b1230)}
+.steps li.done{border-color:var(--ok)}.steps li.done::after{content:" ✓";color:var(--ok)}
+.beats button{min-width:5em;font-size:calc(24px*var(--fs))}
+/* ---- 上課主線、更多練習、過關標準 ---- */
+.actlbl{font-weight:900;font-size:14px;color:var(--soft);align-self:center;margin-inline-end:2px}
+.acts .stepn{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--bg);color:var(--ink);font-size:.8em;margin-inline-end:6px}
+.acts button.on .stepn{background:#fff;color:#b3122a}
+.moreT{background:transparent;border:2px dashed var(--line)}
+.moreacts{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.passbox{border:3px solid var(--band);border-radius:14px;padding:10px 14px;background:var(--bg)}
+.passbox ul{margin:4px 0;padding-inline-start:1.3em}

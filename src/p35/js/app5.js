@@ -60,7 +60,7 @@ function actSpell(st,L){
   $('spHint').onclick=()=>{hint=!hint;store.set('spellHint',hint);setBtns();showPic()};
   st.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{mode=b.dataset.sm;store.set('spellMode3',mode);setBtns();cur=null;$('spSlots').innerHTML='';$('spPic').innerHTML='';$('spTiles').innerHTML='<p class="muted">按「下一題」開始。</p>';$('spFb').textContent=''});
   const tilesEl=$('spTiles');const onKey=e=>{if(!document.body.contains(tilesEl)){document.removeEventListener('keydown',onKey);return}
-    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!cur)return;const k=e.key.toLowerCase();
+    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!cur||stageEl()?.classList.contains("nosnd"))return;const k=e.key.toLowerCase();
     if(k==='enter'){(done?next:sayCur)();e.preventDefault();return}
     if(mode!=='word')return;
     if(k==='backspace'){for(let j=slots.length-1;j>=0;j--)if(slots[j]!=null){popSlot(j);break}e.preventDefault();return}

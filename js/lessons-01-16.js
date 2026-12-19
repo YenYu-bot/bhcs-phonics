@@ -234,18 +234,7 @@ function drawN(key,pool,n,keyFn=x=>x){const out=[],seen=new Set();let guard=pool
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),3200)}
 const store={get(k,d){try{const v=localStorage.getItem('bhp12-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bhp12-'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('bhp12-'+k)}catch(e){}}};
 
-/* 語音：電腦內建英文語音優先，沒有就用 Claude 語音 */
-let slow=false,voice=null,tts=null;
-function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny|Ava|Allison/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
-function say(text){
-  const t0=String(text).trim();if(/^(the|a)$/i.test(t0))text=t0+' cat';
-  if(voice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=slow?.6:.85;speechSynthesis.speak(u);return}catch(e){}}
-  if(tts){tts.speak(text,{language:'en',rate:slow?.7:.9}).catch(e=>{if(e?.code!=='viewer_stopped')toast('語音暫時無法播放，請老師唸')});return}
-  toast('這台電腦沒有英文語音，請老師唸');
-}
-const sayW=w=>say(String(w).replace('-',' '));
+/* 語音與音檔播放在 shared/audio.js */
 
 /* ========== 老師錄音（字母音） ========== */
 let mr=null;
@@ -262,8 +251,7 @@ async function recToggle(l,btn,done){
   mr.start();btn.textContent='停止（最多 4 秒）';btn.classList.add('rec');
   setTimeout(()=>{if(mr&&mr.state==='recording')mr.stop()},4000);
 }
-function playSrc(v){try{new Audio(v).play().catch(()=>toast('這段聲音無法播放'))}catch(e){toast('這段聲音無法播放')}}
-function playRec(l,def){const v=def?null:store.get(recKey(l),null),s=sfxOf(l);if(v){playSrc(v);return true}if(s){playSrc(s);return true}toast(`還沒有 ${l} 的錄音，請老師示範 /${SND[l]}/`);return false}
+function playRec(l,def){AUD.replay=()=>playRec(l,def);const v=def?null:store.get(recKey(l),null),s=sfxOf(l);if(v){playSrc(v,null,1);return true}if(s){playSrc(s,null,1);return true}toast(`還沒有 ${l} 的錄音，請老師示範 /${SND[l]}/`);return false}
 
 /* ========== 狀態 ========== */
 let S={n:store.get('n',1),a:null,scope:'this'};
@@ -287,14 +275,14 @@ function render(){
    try{if(location.hash!=='#n='+S.n)history.replaceState(null,'','#n='+S.n)}catch(e){}}
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=L.b===1?'第 1 段：26 個字母的大小寫與常見發音':'第 2 段：短母音與 CVC';
-  $('acts').innerHTML=L.acts.map(a=>`<button role="tab" aria-selected="${a===S.a}" class="${a===S.a?'on':''}" data-a="${a}">${ACTN[a]}</button>`).join('');
+  $('acts').innerHTML=actsHTML(L);
   const canScope=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
   $('scope').classList.toggle('hide',!canScope);
   $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.scope));
   const F=L.b===1?FLOW1:FLOW2;
   $('notesBody').innerHTML=`<h4>目標</h4><ul><li>${esc(L.goal)}</li></ul><h4>怎麼教</h4><ul>${L.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>常見錯誤</h4><ul>${L.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  <h4>90 分鐘流程（對應本頁活動）</h4><ul>${(L.n===8||L.n===16?[['複習','45 分','快閃、連連看、聽音找圖'],['過關測驗','45 分','過關分頁，一對一和全班一起做']]:F).map(r=>`<li>${esc(r[0])}　${esc(r[1])}：${esc(r[2])}</li>`).join('')}</ul>`;
-  const st=$('stage');st.innerHTML='';st.onclick=null;
+  ${flowHTML(L.n===8||L.n===16?[['複習','45 分','快閃、連連看、聽音找圖'],['過關測驗','45 分','過關分頁，一對一和全班一起做']]:F)}`;
+  const st=$('stage');st.innerHTML='';st.onclick=null;sndReset();
   ({letters:actLetters,cards:actCards,confuse:actConfuse,write:actWrite,match:actMatch,hearL:actHearL,hearP:actHearP,flash:actFlash,blend:actBlend,ladder:actLadder,listen:actListen,kspell:actK,sents:actSents,sight:actSight,dict:actDict,spell:actSpell,transfer:actTransfer,test1:actTest1,test2:actTest2})[S.a](st,L);
   snap();
 }
@@ -308,6 +296,115 @@ document.addEventListener('click',e=>{
 const plzIPA=(w,g,i,n)=>i===n-1&&g==='s'&&PLZ.includes(w)?'z':IPA[g]||'';
 const tilesHTML=(w,opt={})=>{const sg=seg(w);return `<div class="tiles ${opt.joined?'joined':''}">${sg.map((g,i)=>`<div class="tile ${'aeiou'.includes(g)?'v':''} ${opt.chg===i?'chg':''}"><b>${esc(g)}</b><i>${opt.ipa?'/'+esc(plzIPA(w,g,i,sg.length))+'/':''}</i></div>`).join('')}</div>`};
 const scoreBar=(id,extra='')=>`<div class="score"><span class="g">答對 <span id="${id}Ok">0</span></span><span>題數 <span id="${id}Tot">0</span></span>${extra}</div>`;
+/* ========== 聲音：上課前測試、播放失敗時的備援、老師朗讀 ==========
+   兩個教學頁共用。設定存在 bhp- 開頭的 localStorage，兩頁一起生效。 */
+const gstore={get(k,d){try{const v=localStorage.getItem('bhp-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bhp-'+k,JSON.stringify(v));return true}catch(e){return false}}};
+/* AUD.read：auto＝電腦播英文語音；teacher＝老師朗讀（題目不播，由老師唸） */
+const AUD={read:gstore.get('read','auto'),replay:null,t:null,said:null};
+/* UI.mode：class＝上課投影；self＝學生練習 */
+const UI={mode:gstore.get('mode','class')};
+const isSelf=()=>UI.mode==='self';
+
+let slow=false,voice=null,tts=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny|Ava|Allison/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;sndInfo()}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+window.claude?.use?.('tts').then(t=>{tts=t;sndInfo()}).catch(()=>{});
+const hasVoice=()=>!!(voice||tts);
+
+/* 唸一個字或一句話。播不出來時，學生練習會鎖住選項，上課投影會提示老師朗讀。 */
+function say(text){
+  text=String(text);const t0=text.trim();if(/^(the|a)$/i.test(t0))text=t0+' cat';
+  AUD.replay=()=>say(text);
+  if(AUD.read==='teacher'){readBox(text);return}
+  readBox(null);
+  if(voice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=slow?.6:.85;
+    let ok=false;const me={};AUD.said=me;
+    u.onstart=()=>{ok=true;if(AUD.said===me)sndOk()};
+    u.onerror=e=>{const er=(e&&e.error)||'';if(!ok&&AUD.said===me&&!/interrupted|canceled/.test(er))sndFail('say')};
+    speechSynthesis.speak(u);clearTimeout(AUD.t);
+    AUD.t=setTimeout(()=>{if(!ok&&AUD.said===me&&!speechSynthesis.speaking)sndFail('say')},2500);return}catch(e){}}
+  if(tts){tts.speak(text,{language:'en',rate:slow?.7:.9}).then(()=>sndOk(),e=>{if(e?.code!=='viewer_stopped')sndFail('say')});return}
+  sndFail('novoice');
+}
+const sayW=w=>say(String(w).replace('-',' '));
+
+/* 播一段音檔（預設音或老師錄音） */
+let curAudio=null;
+function playSrc(v,then,inner){
+  if(!inner)AUD.replay=()=>playSrc(v,then);
+  try{curAudio?.pause?.();const a=new Audio(v);curAudio=a;if(then)a.onended=then;const p=a.play();
+    if(p&&p.then)p.then(()=>sndOk(),()=>sndFail('clip'))}catch(e){sndFail('clip')}
+}
+
+/* ---------- 失敗時 ---------- */
+const stageEl=()=>document.getElementById('stage');
+function sndReset(){const st=stageEl();if(st)st.classList.remove('nosnd');clearTimeout(AUD.t);AUD.said=null}
+function sndOk(){const st=stageEl();if(st&&st.classList.contains('nosnd')){st.classList.remove('nosnd');document.getElementById('sndBar')?.remove()}}
+function sndFail(kind){
+  /* 上課投影：整台電腦沒有英文語音，就直接改成老師朗讀 */
+  if(kind==='novoice'&&!isSelf()&&AUD.read!=='teacher'){setRead('teacher');toast('這台電腦沒有英文語音，已改成「老師朗讀」，請老師唸題目');AUD.replay&&AUD.replay();return}
+  const st=stageEl();if(!st)return;st.classList.add('nosnd');
+  let bar=document.getElementById('sndBar');if(!bar){bar=document.createElement('div');bar.id='sndBar';bar.className='sndbar';bar.setAttribute('role','alert');st.prepend(bar)}
+  const skip=nextBtn();
+  bar.innerHTML=`<b>${kind==='clip'?'聲音沒有播出來':'英文語音沒有播出來'}</b><span>${isSelf()?'這一題先不要作答，不會算錯。可以重播，或換一題。':'這一題先不作答，不會算錯。重播、換一題，或改成老師朗讀。'}</span>
+    <span class="row"><button class="pri" id="sbAgain">重播</button>${skip?'<button id="sbSkip">換一題</button>':''}${!isSelf()&&kind!=='clip'?'<button id="sbRead">改成老師朗讀</button>':''}<button id="sbTest">測試聲音</button></span>`;
+  bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.id==='sbAgain'){AUD.replay&&AUD.replay()}
+    else if(b.id==='sbSkip'){sndOk();bar.remove();nextBtn()?.click()}
+    else if(b.id==='sbRead'){setRead('teacher');sndOk();bar.remove();AUD.replay&&AUD.replay()}
+    else if(b.id==='sbTest'){openSnd()}};
+}
+const nextBtn=()=>[...document.querySelectorAll('#stage [id$="Next"]')].find(b=>!b.closest('#sndBar'))||null;
+
+/* ---------- 老師朗讀 ---------- */
+function readBox(text){const st=stageEl();if(!st)return;let box=document.getElementById('readBox');
+  if(text==null){box?.remove();return}
+  if(isSelf()){sndFail('say');return}
+  if(!box){box=document.createElement('div');box.id='readBox';box.className='readbox';st.prepend(box)}
+  box.innerHTML=`<b>老師朗讀</b><span>請老師唸這一題，學生聽完再作答。</span><button id="rbShow" aria-expanded="false">看要唸的字</button><span class="en rbw hide" id="rbW">${esc(text)}</span>`;
+  box.onclick=e=>{const b=e.target.closest('#rbShow');if(!b)return;e.stopPropagation();const w=document.getElementById('rbW');const open=w.classList.toggle('hide');b.textContent=open?'看要唸的字':'收起';b.setAttribute('aria-expanded',String(!open))}}
+function setRead(m){AUD.read=m;gstore.set('read',m);if(m!=='teacher')readBox(null);sndInfo();
+  const b=document.querySelector('[data-open="snd"]');if(b)b.textContent=m==='teacher'?'聲音：老師朗讀':'測試聲音'}
+
+/* ---------- 測試聲音面板 ---------- */
+function sndInfo(){const e=document.getElementById('sndInfo');if(!e)return;
+  e.innerHTML=`電腦英文語音：${voice?esc(voice.name+'（'+voice.lang+'）'):tts?'可用':'<b class="fail">沒有</b>'}　｜　預設音檔：${typeof SFXD==='object'&&Object.keys(SFXD).length?'已內建':'沒有'}　｜　現在：<b>${AUD.read==='teacher'?'老師朗讀':'電腦播放'}</b>`;
+  document.querySelectorAll('#fSnd [name="sndRead"]').forEach(r=>r.checked=r.value===AUD.read)}
+function openSnd(){const f=document.getElementById('fSnd');if(!f)return;f.classList.remove('hide');document.querySelector('[data-open="snd"]')?.classList.add('on');sndInfo()}
+function sndChecked(){try{sessionStorage.setItem('bhp-sndchk','1')}catch(e){}document.getElementById('sndTip')?.remove()}
+(function(){const f=document.getElementById('fSnd');if(!f)return;
+  f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='sndT1'){const keep=AUD.read;AUD.read='auto';say('cat');AUD.read=keep;document.getElementById('sndR1').textContent=hasVoice()?'有聲音嗎？':'這台電腦沒有英文語音'}
+    else if(b.id==='sndT2'){const s=typeof sfxOf==='function'&&(sfxOf('a')||sfxOf('ai'));if(s){playSrc(s);document.getElementById('sndR2').textContent='有聲音嗎？'}else document.getElementById('sndR2').textContent='這一頁沒有預設音'}
+    else if(b.id==='sndYes'){setRead('auto');sndChecked();toast('好，題目由電腦播放');}
+    else if(b.id==='sndNo'){setRead('teacher');sndChecked();toast('已改成老師朗讀：題目不播放，畫面會提示老師唸')}
+    else if(b.id==='sndClip'){sndChecked();toast('單獨的音請老師示範，或在聲音卡、字母卡錄老師自己的聲音')}});
+  f.addEventListener('change',e=>{if(e.target.name==='sndRead')setRead(e.target.value)});
+  setRead(AUD.read);
+  let done=false;try{done=sessionStorage.getItem('bhp-sndchk')==='1'}catch(e){}
+  const w=document.querySelector('.wrap');
+  if(!done&&w&&!isSelf()){const t=document.createElement('div');t.id='sndTip';t.className='sndtip';t.innerHTML='<span>上課前先測試聲音，確認教室喇叭聽得到英文語音和預設音。</span><button class="pri" id="tipGo">測試聲音</button><button id="tipX">今天不用</button>';
+    w.prepend(t);t.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.id==='tipGo')openSnd();else sndChecked()}}
+})();
+/* ========== 上課路線：主線活動、更多練習、90 分鐘流程 ==========
+   兩個教學頁共用。MAIN 是每堂「上課主線」的活動，照順序做；其他活動收在「更多練習」，素材都保留。 */
+const LESSON_MIN=90;
+const MAIN={
+  32:['sounds','blend','sort','syll','cards','test4']
+};
+const mainOf=L=>MAIN[L.n]||null;
+function actsHTML(L){
+  const m=mainOf(L);
+  const btn=(a,i)=>`<button role="tab" aria-selected="${a===S.a}" class="${a===S.a?'on':''}" data-a="${a}">${i!=null?`<span class="stepn">${i+1}</span>`:''}${ACTN[a]}</button>`;
+  if(!m)return L.acts.map(a=>btn(a)).join('');
+  const more=L.acts.filter(a=>!m.includes(a));const open=more.includes(S.a)||!!S.more;
+  return `<span class="actlbl">上課主線</span>${m.map((a,i)=>btn(a,i)).join('')}${more.length?`<button class="moreT" id="moreT" aria-expanded="${open}">更多練習（${more.length}）${open?'▲':'▼'}</button>
+  <div class="moreacts ${open?'':'hide'}" id="moreActs"><span class="actlbl">更多練習：時間夠、分組或回家再做</span>${more.map(a=>btn(a)).join('')}</div>`:''}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#moreT');if(!b)return;S.more=!(b.getAttribute('aria-expanded')==='true');$('acts').innerHTML=actsHTML(curL())});
+const flowMin=rows=>rows.reduce((s,r)=>s+(parseInt(r[1],10)||0),0);
+function flowHTML(rows){const sum=flowMin(rows);
+  return `<h4>${LESSON_MIN} 分鐘流程（對應本頁活動）</h4><ol>${rows.map(r=>`<li>${esc(r[0])}　${esc(r[1])}：${esc(r[2])}</li>`).join('')}</ol><p class="muted" style="margin:0 0 8px">合計 ${sum} 分鐘${sum!==LESSON_MIN?`（<b class="fail">和 ${LESSON_MIN} 分鐘不合</b>）`:''}</p>`}
 Object.assign(SVG,XSVG);
 /* ========== 字母卡（含老師錄音） ========== */
 function letterCard(x){
@@ -611,11 +708,12 @@ function actTransfer(st,L){
   $('tfSay').onclick=()=>last&&say(last);
   $('tfReset').onclick=()=>{st.innerHTML='';actTransfer(st,L)};
 }
-/* ========== 過關測驗（共用） ========== */
+/* ========== 過關測驗（兩頁共用） ========== */
 function runTest(st,cfg){
   const P=cfg.parts.map(p=>({...p,items:p.gen(),res:[],idx:0,num:null,shown:false,ans:false}));
   let part=0;
   st.innerHTML=`<div class="row"><label for="tName">學生姓名</label><input id="tName" style="max-width:14em"><span class="spacer"></span><button id="tNew">換一份新題目</button></div>
+  <div class="passbox"><b>過關標準</b>　${esc(cfg.title)}共 ${P.length} 項，<b>每一項都達到</b>才算過關：<ul>${P.map(p=>`<li>${esc(p.label)}：${p.max} 題答對 ${p.need} 題以上</li>`).join('')}</ul><span class="muted">${esc(cfg.passMsg)}。沒過的學生只重練沒過的項目再考，不卡全班進度。</span></div>
   <div class="acts" id="tParts">${P.map((p,k)=>`<button data-p="${k}">${esc(p.label)}（${p.max} 對 ${p.need}）</button>`).join('')}<button data-p="sum">結果</button></div><div id="tBody"></div>`;
   const val=p=>p.type==='mark'?p.res.filter(Boolean).length:p.num;
   const fin=p=>p.type==='mark'?p.res.length>=p.items.length:p.num!=null;
@@ -650,6 +748,7 @@ function runTest(st,cfg){
   $('tNew').onclick=()=>{st.innerHTML='';runTest(st,cfg)};
   show();
 }
+/* ========== 過關測驗（runTest 在 shared/test.js） ========== */
 function actTest1(st){
   runTest(st,{title:'第 1 段過關',passMsg:'四項都過，可以進第 2 段',parts:[
    {label:'大小寫配對',type:'mark',max:26,need:24,hint:'看大寫，學生說出或寫出小寫',gen:()=>shuf(LET.map(x=>x.l)),show:l=>l.toUpperCase(),answer:l=>`<span class="en">${l}</span>`,word:l=>l.toUpperCase()},
@@ -715,7 +814,7 @@ function actSpell(st,L){
   if($('spHint'))$('spHint').onclick=()=>{hint=!hint;store.set('spellHint',hint);setBtns();showPic()};
   st.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{mode=b.dataset.sm;store.set('spellMode',mode);setBtns();cur=null;$('spSlots').innerHTML='';$('spPic').innerHTML='';$('spTiles').innerHTML='<p class="muted">按「下一題」開始。</p>';$('spFb').textContent=''});
   const tilesEl=$('spTiles');const onKey=e=>{if(!document.body.contains(tilesEl)){document.removeEventListener('keydown',onKey);return}
-    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!cur)return;const k=e.key.toLowerCase();
+    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!cur||stageEl()?.classList.contains("nosnd"))return;const k=e.key.toLowerCase();
     if(k==='enter'){(done?next:sayCur)();e.preventDefault();return}
     if(k==='backspace'&&cur.w){for(let j=slots.length-1;j>=0;j--)if(slots[j]!=null){popSlot(j);break}e.preventDefault();return}
     if(/^[a-z]$/.test(k)){const used=new Set(slots.filter(Boolean).map(s=>s.t));const i=tiles.findIndex((t,j)=>t===k&&!used.has(j));if(i>=0)putTile(i);else if(!done)$('spFb').textContent=`這一題的字母裡沒有 ${k}。`}};
@@ -756,8 +855,8 @@ $('pickReset').onclick=()=>{used=[];$('pickOut').textContent='?';pLeft()};
 $('pickNo').onchange=pLeft;
 
 /* ========== 工具列 ========== */
-const FL={timer:'fTimer',score:'fScore',pick:'fPick'};
-document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const f=$(FL[b.dataset.open]);f.classList.toggle('hide');b.classList.toggle('on',!f.classList.contains('hide'));if(b.dataset.open==='score')sDraw();if(b.dataset.open==='pick')pLeft()});
+const FL={timer:'fTimer',score:'fScore',pick:'fPick',snd:'fSnd'};
+document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const f=$(FL[b.dataset.open]);f.classList.toggle('hide');b.classList.toggle('on',!f.classList.contains('hide'));if(b.dataset.open==='score')sDraw();if(b.dataset.open==='pick')pLeft();if(b.dataset.open==='snd')sndInfo()});
 $('floats').addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(!b)return;$(FL[b.dataset.close]).classList.add('hide');document.querySelector(`[data-open="${b.dataset.close}"]`).classList.remove('on')});
 let fs=store.get('fs',1);const fsSet=()=>{document.documentElement.style.setProperty('--fs',fs);store.set('fs',fs)};fsSet();
 $('fsUp').onclick=()=>{fs=Math.min(1.6,+(fs+.1).toFixed(1));fsSet()};$('fsDn').onclick=()=>{fs=Math.max(.7,+(fs-.1).toFixed(1));fsSet()};

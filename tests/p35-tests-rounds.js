@@ -1,7 +1,7 @@
 const __P=require('path'),__R=__P.join(__dirname,'..');
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.P35||__P.join(__R,'build/lessons-17-40.html'),'utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.Audio=function(){this.pause=()=>{};this.play=()=>Promise.resolve()};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'S'}],cancel(){},speak(u){win.__s.push(u.text)},onvoiceschanged:null};
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.Audio=function(){this.pause=()=>{};this.play=()=>Promise.resolve()};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'S'}],cancel(){},speak(u){u&&u.onstart&&setTimeout(u.onstart);win.__s.push(u.text)},onvoiceschanged:null};
  const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:200,actualBoundingBoxAscent:70}):k in t?t[k]:(()=>{}),set:(t,k,v)=>{t[k]=v;return true}});win.HTMLCanvasElement.prototype.getContext=()=>ctx;}});
 const w=dom.window;
 setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];const out=[];

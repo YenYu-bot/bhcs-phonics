@@ -165,7 +165,7 @@ rock|et 火箭 🚀
 @sent The rocket is fast.
 @sent It is not a problem.
 @goal 讀出 2 個音節、都是閉音節的長字，從母音中間的子音切開，一個音節一個音節讀，再合起來。
-@how 三步：圈母音 → 從中間子音切 → 每一節讀短母音，再連起來。|ck、tch、sh、th 這種兩三個字母一個音的，不能切開：chick|en、kitch|en。|三個子音在中間時，看哪兩個常一起出現（hun|dred 的 dr、prob|lem 的 bl）。
+@how 三步：聽音拍節（拍幾拍）→ 拼字切塊（從母音中間的子音切）→ 每一節讀短母音，再連起來。|ck、tch、sh、th 這種兩三個字母一個音的，不能切開：chick|en、kitch|en。|三個子音在中間時，看哪兩個常一起出現（hun|dred 的 dr、prob|lem 的 bl）。
 @err 把 ck 切開（chic|ken）。|每一節都唸重音，聽起來斷斷續續。|pumpkin 拼成 pumkin。
 
 # 36 | 不同音節類型組合字
@@ -262,9 +262,9 @@ pine|ap|ple 鳳梨 🍍
 @sent The animal is big.
 @sent The computer is important.
 @sent December is cold.
-@goal 讀出三個音節的長字：先圈母音數音節，再切，找出重音那一節，其他節弱讀。
-@how 母音數 = 音節數（不算字尾不發音的 e）。|先切 V|CV，不像字再改 VC|V；兩個子音就從中間切。|重音那一節唸大聲、拉長；其他節輕輕帶過，常唸成 /ə/（ba-NAN-a）。
-@err 每一節都一樣重。|ba|nan|a 唸成 /ˈbeɪ.næn.eɪ/。|把 ur、er 切開。
+@goal 讀出三個音節的長字：先聽音拍節（拍幾拍），再拼字切塊，找出重音那一節，其他節弱讀。
+@how 先聽音拍節：老師唸，學生跟著拍手。一拍是一個母音的「聲音」，不是一個母音字母：rain 有 a、i 兩個母音字母，只拍一拍；banana 聽起來 ba-na-na，拍三拍。字尾不發音的 e 不算一拍。|再拼字切塊：照拼讀規則切成 ba|nan|a，用來判斷母音唸長還是短。聽音拍節和 VocabMaster 的唸音切法一樣（ba-na-na），兩種切法拍數相同、切點不同，都不算錯。|拼字切塊先切 V|CV，不像字再改 VC|V；兩個子音就從中間切。|重音那一節唸大聲、拉長；其他節輕輕帶過，常唸成 /ə/（ba-NAN-a）。
+@err 數母音字母當拍數（rain 拍兩下）。|每一節都一樣重。|ba|nan|a 唸成 /ˈbeɪ.næn.eɪ/。|把 ur、er 切開。
 
 # 38 | 總複習一：一個音節的字
 @review 17 18 19 20 21 22 25 26 27 28 29 30 31
@@ -296,7 +296,7 @@ pine|ap|ple 鳳梨 🍍
 @sent The dentist is busy.
 @sent My family played baseball.
 @goal 複習第 23、32～37 堂的長字；練習沒學過的雙音節字：聽音 → 拆音節 → 每一節拼 → 合起來寫。
-@how 長字聽寫四步：老師唸字 → 學生拍手數音節 → 一節一節說出拼法 → 寫下來。|新字遷移用沒教過的雙音節字，先拆再讀。|期末過關前，把錯最多的字放進 VocabMaster 回家複習。
+@how 長字聽寫四步：老師唸字 → 學生拍手數拍（聽音拍節）→ 一節一節說出拼法 → 寫下來。|新字遷移用沒教過的雙音節字，先拆再讀。|期末過關前，把錯最多的字放進 VocabMaster 回家複習。
 @err 聽寫漏掉弱讀的音節（pumpkin 寫成 pumkin）。|雙子音只寫一個（rabit）。|-ed 依聲音寫成 t 或 d。
 
 # 40 | 期末過關

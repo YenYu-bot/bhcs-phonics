@@ -33,8 +33,8 @@ $('pickReset').onclick=()=>{used=[];$('pickOut').textContent='?';pLeft()};
 $('pickNo').onchange=pLeft;
 
 /* ========== 工具列 ========== */
-const FL={timer:'fTimer',score:'fScore',pick:'fPick'};
-document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const f=$(FL[b.dataset.open]);f.classList.toggle('hide');b.classList.toggle('on',!f.classList.contains('hide'));if(b.dataset.open==='score')sDraw();if(b.dataset.open==='pick')pLeft()});
+const FL={timer:'fTimer',score:'fScore',pick:'fPick',snd:'fSnd'};
+document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const f=$(FL[b.dataset.open]);f.classList.toggle('hide');b.classList.toggle('on',!f.classList.contains('hide'));if(b.dataset.open==='score')sDraw();if(b.dataset.open==='pick')pLeft();if(b.dataset.open==='snd')sndInfo()});
 $('floats').addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(!b)return;$(FL[b.dataset.close]).classList.add('hide');document.querySelector(`[data-open="${b.dataset.close}"]`).classList.remove('on')});
 let fs=store.get('fs',1);const fsSet=()=>{document.documentElement.style.setProperty('--fs',fs);store.set('fs',fs)};fsSet();
 $('fsUp').onclick=()=>{fs=Math.min(1.6,+(fs+.1).toFixed(1));fsSet()};$('fsDn').onclick=()=>{fs=Math.max(.7,+(fs-.1).toFixed(1));fsSet()};

@@ -1,12 +1,13 @@
 const __P=require('path'),__R=__P.join(__dirname,'..');
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.P35||__P.join(__R,'build/lessons-17-40.html'),'utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.__a=[];win.Audio=function(s){this.pause=()=>{};this.play=()=>{win.__a.push(s);setTimeout(()=>this.onended&&this.onended(),1);return Promise.resolve()}};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'S'}],cancel(){},speak(u){win.__s.push(u.text)},onvoiceschanged:null};
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.__a=[];win.Audio=function(s){this.pause=()=>{};this.play=()=>{win.__a.push(s);setTimeout(()=>this.onended&&this.onended(),1);return Promise.resolve()}};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'S'}],cancel(){},speak(u){u&&u.onstart&&setTimeout(u.onstart);win.__s.push(u.text)},onvoiceschanged:null};
  const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:200,actualBoundingBoxAscent:70}):k in t?t[k]:(()=>{}),set:(t,k,v)=>{t[k]=v;return true}});win.HTMLCanvasElement.prototype.getContext=()=>ctx;}});
 const w=dom.window;const errs=[];w.addEventListener('error',e=>errs.push(e.message));
 const key=k=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));
 setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];const bad=[];const E=x=>w.eval(x);
  const DD=new Function(fs.readFileSync(__P.join(__R,'src/p35/data3.js'),'utf8')+';return {LS3,SOUNDS,HOMO,SYL3,SPLIT}')();const LS=DD.LS3,SOUNDS=DD.SOUNDS,HOMO=DD.HOMO,SYL3=DD.SYL3,SPLIT=DD.SPLIT;
+const BEATS=require(__P.join(__R,'src/shared/beats.json'));
  const last=()=>w.__s[w.__s.length-1];
  const go=(n,a,sc)=>{q(`[data-n="${n}"]`).click();q(`#acts [data-a="${a}"]`).click();if(sc&&!q('#scope').classList.contains('hide'))q(`#scope [data-sc="${sc}"]`).click()};
  let rounds=0;
@@ -37,7 +38,9 @@ setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s),qa=s=>[...d.querySele
     if(q('#soOk').textContent!==String(cnt))bad.push(`sort score L${n} ${s.id}`)}}
   // 拆音節
   if(L.acts.includes('syll')){go(n,'syll','this');for(let r=0;r<15;r++){q('#syNext').click();const t=last();const sp=SPLIT[t];if(!sp){bad.push('syll nosplit '+t);continue}
-    let k=0;for(const p of sp.split('|').slice(0,-1)){k+=p.length;q(`[data-g="${k}"]`).click()}q('#syGo').click();const s=SYL3[t];const b=q(`#syW [data-k="${s.s}"]`);if(!b){bad.push('syll no stress btn '+t);continue}b.click();
+    const nb=SYL3[t].p.length;q(`#syBeats [data-b="${nb===1?2:1}"]`).click();q(`#syBeats [data-b="${nb}"]`).click();if(!q('#syGo')||q('#syGo').classList.contains('hide'))bad.push('syll beat step '+t);
+    if(r%2){const bt=BEATS[t];let k0=0;for(const p of bt.split('-').slice(0,-1)){k0+=p.length;q(`[data-g="${k0}"]`).click()}q('#syGo').click();if(!q('#syW [data-k]'))bad.push('syll spoken not accepted '+t+' '+bt)}
+    else{let k=0;for(const p of sp.split('|').slice(0,-1)){k+=p.length;q(`[data-g="${k}"]`).click()}q('#syGo').click();}const s=SYL3[t];const b=q(`#syW [data-k="${s.s}"]`);if(!b){bad.push('syll no stress btn '+t);continue}b.click();
     if(!q('#syHint').textContent.includes('完成'))bad.push('syll not done '+t)}}
   // 換字
   if(L.acts.includes('ladder')){go(n,'ladder');for(const [li,lad] of L.ladders.entries()){const lb=q(`[data-li="${li}"]`);lb&&lb.click();

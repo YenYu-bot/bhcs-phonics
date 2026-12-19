@@ -2,7 +2,7 @@ const __P=require('path'),__R=__P.join(__dirname,'..');
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const D=JSON.parse(fs.readFileSync(__P.join(__R,'src/p12/d.json'),'utf8'));
 const html=fs.readFileSync(process.env.P12||__P.join(__R,'build/lessons-01-16.html'),'utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'Samantha'}],cancel(){},speak(u){win.__s.push(u.text)},onvoiceschanged:null};
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'Samantha'}],cancel(){},speak(u){u&&u.onstart&&setTimeout(u.onstart);win.__s.push(u.text)},onvoiceschanged:null};
  const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:200,actualBoundingBoxAscent:70}):k in t?t[k]:(()=>{}),set:(t,k,v)=>{t[k]=v;return true}});
  win.HTMLCanvasElement.prototype.getContext=()=>ctx;}});
 const w=dom.window;const errs=[];w.addEventListener('error',e=>errs.push(e.message));

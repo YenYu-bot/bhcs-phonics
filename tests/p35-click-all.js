@@ -1,7 +1,7 @@
 const __P=require('path'),__R=__P.join(__dirname,'..');
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.env.P35||__P.join(__R,'build/lessons-17-40.html'),'utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.__a=[];win.Audio=function(s){this.src=s;this.pause=()=>{};this.play=()=>{win.__a.push(s);setTimeout(()=>this.onended&&this.onended(),1);return Promise.resolve()}};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'Samantha'}],cancel(){},speak(u){win.__s.push(u.text)},onvoiceschanged:null};
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.__a=[];win.Audio=function(s){this.src=s;this.pause=()=>{};this.play=()=>{win.__a.push(s);setTimeout(()=>this.onended&&this.onended(),1);return Promise.resolve()}};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'Samantha'}],cancel(){},speak(u){u&&u.onstart&&setTimeout(u.onstart);win.__s.push(u.text)},onvoiceschanged:null};
  const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:200,actualBoundingBoxAscent:70}):(typeof k==='string'&&/^(fill|stroke|line|font|text|global)/.test(k)&&!/^(fillRect|fillText|strokeRect)$/.test(k)&&!['fill','stroke','lineTo'].includes(k))?t[k]:(()=>{}),set:(t,k,v)=>{t[k]=v;return true}});
  win.HTMLCanvasElement.prototype.getContext=()=>ctx;}});
 const w=dom.window;const errs=[];w.addEventListener('error',e=>errs.push(e.message));

@@ -1,4 +1,12 @@
 <div class="floats" id="floats">
+  <div class="fl hide" id="fSnd"><h3>測試聲音 <button data-close="snd">收起</button></h3>
+    <p class="muted" id="sndInfo" style="margin:0 0 8px"></p>
+    <div class="row"><button class="pri" id="sndT1">1. 播英文語音 cat</button><span class="muted" id="sndR1"></span></div>
+    <div class="row" style="margin-top:6px"><button class="pri" id="sndT2">2. 播預設音 /æ/</button><span class="muted" id="sndR2"></span></div>
+    <p style="margin:10px 0 4px"><b>坐在最後一排的學生聽得到嗎？</b></p>
+    <div class="row"><button id="sndYes">兩個都聽得到</button><button id="sndNo">英文語音聽不到：改老師朗讀</button><button id="sndClip">預設音聽不到</button></div>
+    <div class="row" style="margin-top:8px"><span class="muted">題目怎麼播：</span><label><input type="radio" name="sndRead" value="auto"> 電腦播放</label><label><input type="radio" name="sndRead" value="teacher"> 老師朗讀</label></div>
+    <p class="muted" style="margin:6px 0 0">老師朗讀時，聽力題不會播放，畫面上方會出現「老師朗讀」，老師按「看要唸的字」偷看要唸什麼。播放失敗的題目會先鎖住選項，不算學生答錯。</p></div>
   <div class="fl hide" id="fTimer"><h3>計時器 <button data-close="timer">收起</button></h3>
     <div class="clock" id="clock">01:00</div>
     <div class="row center"><button data-t="30">30 秒</button><button data-t="60">1 分</button><button data-t="180">3 分</button><button data-t="300">5 分</button><button id="tPlus">+10 秒</button></div>
@@ -14,7 +22,7 @@
     <div class="row" style="margin-top:6px"><button class="pri" id="pickGo">抽</button><button id="pickReset">重新開始</button><span class="muted" id="pickLeft"></span></div></div>
 </div>
 <div class="dock"><div class="row">
-  <button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button>
+  <button data-open="timer">計時器</button><button data-open="score">計分</button><button data-open="pick">抽號碼</button><button data-open="snd">測試聲音</button>
   <span class="spacer"></span>
   <button id="slow" aria-pressed="false">慢速語音</button><button id="fsDn" aria-label="字變小">字 −</button><button id="fsUp" aria-label="字變大">字 ＋</button><button id="full">全螢幕</button>
 </div></div>

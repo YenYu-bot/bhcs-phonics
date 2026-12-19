@@ -1,3 +1,5 @@
+import re as _re
+SEP=_re.compile(r'\|(?![A-Za-z])|(?<![A-Za-z])\|')  # 分隔「怎麼教」各點；V|CV、ba|nan|a 這種字母中間的 | 不切
 import re, json, sys, os
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE)
@@ -33,8 +35,8 @@ def parse(fn):
             elif k=='review':L['review']+=[int(x) for x in v.split()]
             elif k=='sight':L['sight']+=v.split()
             elif k=='goal':L['goal']=v
-            elif k=='how':L['how']=v.split('|')
-            elif k=='err':L['err']=v.split('|')
+            elif k=='how':L['how']=SEP.split(v)
+            elif k=='err':L['err']=SEP.split(v)
             else: print('未知指令',k)
             continue
         if fam is None: print('字不在家族裡',L['n'],line);continue

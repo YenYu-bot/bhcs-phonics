@@ -2,11 +2,12 @@ const __P=require('path'),__R=__P.join(__dirname,'..');
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const D=JSON.parse(fs.readFileSync(__P.join(__R,'src/p12/d.json'),'utf8'));
 const html=fs.readFileSync(process.env.P12||__P.join(__R,'build/lessons-01-16.html'),'utf8');
-const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.__a=[];win.Audio=function(s){this.play=()=>{win.__a.push(s);return Promise.resolve()}};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'S'}],cancel(){},speak(u){win.__s.push(u.text)},onvoiceschanged:null};
+const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(win){win.__s=[];win.__a=[];win.Audio=function(s){this.play=()=>{win.__a.push(s);return Promise.resolve()}};win.SpeechSynthesisUtterance=function(t){this.text=t};win.speechSynthesis={getVoices:()=>[{lang:'en-US',name:'S'}],cancel(){},speak(u){u&&u.onstart&&setTimeout(u.onstart);win.__s.push(u.text)},onvoiceschanged:null};
  const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:200,actualBoundingBoxAscent:70}):k in t?t[k]:(()=>{}),set:(t,k,v)=>{t[k]=v;return true}});win.HTMLCanvasElement.prototype.getContext=()=>ctx;}});
 const w=dom.window;const errs=[];w.addEventListener('error',e=>errs.push(e.message));
+const __SFX=JSON.parse(fs.readFileSync(__P.join(__R,'js/lessons-01-16.js'),'utf8').match(/const SFXD=(\{.*?\});\n/s)[1]);const __clip=f=>Buffer.from(__SFX[f].split(',')[1],'base64');
 const crypto=require('crypto');const md5=b=>crypto.createHash('md5').update(b).digest('hex');
-const snd={};for(const l of 'abcdefghijklmnopqrstuvwxyz'){const f=l==='q'?'qu':l==='k'?'c':l;snd[md5(fs.readFileSync((process.env.AUDIO_DIR||__P.join(__R,'../phonicademy/phonemes'))+'/'+f+'.mp3'))]=snd[md5(fs.readFileSync((process.env.AUDIO_DIR||__P.join(__R,'../phonicademy/phonemes'))+'/'+f+'.mp3'))]||[];snd[md5(fs.readFileSync((process.env.AUDIO_DIR||__P.join(__R,'../phonicademy/phonemes'))+'/'+f+'.mp3'))].push(l)}
+const snd={};for(const l of 'abcdefghijklmnopqrstuvwxyz'){const f=l==='q'?'qu':l==='k'?'c':l;snd[md5(__clip(f))]=snd[md5(__clip(f))]||[];snd[md5(__clip(f))].push(l)}
 const key=k=>w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));
 setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];const bad=[];let n0=0;
  const go=(n,a,sc)=>{q(`[data-n="${n}"]`).click();const b=q(`#acts [data-a="${a}"]`);if(!b){bad.push('no tab L'+n);return false}b.click();if(sc&&!q('#scope').classList.contains('hide'))q(`#scope [data-sc="${sc}"]`).click();return true};

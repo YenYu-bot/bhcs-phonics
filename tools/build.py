@@ -35,6 +35,9 @@ wr('shared/pictures.js',
    'const XPIC=' + json.dumps(ns['XPIC'], ensure_ascii=False) + ';\n'
    'const XSVG=' + json.dumps(ns['XSVG'], ensure_ascii=False) + ';\n')
 
+# ---------- shared/beats.js（聽音拍節＝VocabMaster 的唸音切法，由 tools/beats.mjs 產生） ----------
+wr('shared/beats.js', '/* 聽音拍節（唸音切法），和 VocabMaster 相同。由 tools/beats.mjs 產生。 */\nconst BEATS=' + rd('shared', 'beats.json').strip() + ';\n')
+
 # ---------- shared/lessons.js（40 堂清單） ----------
 node = r"""
 const fs=require('fs');
@@ -101,14 +104,14 @@ def head(title, desc):
 PAGES = [
     dict(out='lessons-01-16', title='百宏自然拼讀 第 1～16 堂', desc='第 1～2 段：字母大小寫與字母音、短母音與 CVC。',
          body=rd('p12', 'body.html'),
-         js=[('p12', 'data.js'), 'APPLY', ('p12', 'app1.js'), 'SVG', ('p12', 'app2.js'), ('p12', 'app3.js'), ('p12', 'app4.js'), ('p12', 'app5.js'),
+         js=[('p12', 'data.js'), 'APPLY', ('p12', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), 'SVG', ('p12', 'app2.js'), ('p12', 'app3.js'), ('shared', 'test.js'), ('p12', 'app4.js'), ('p12', 'app5.js'),
              ('shared', 'tools.js'), ('p12', 'boot.js')]),
     dict(out='lessons-17-40', title='百宏自然拼讀 第 17～40 堂', desc='第 3～5 段：長母音、子音組合、字尾、拆音節與總複習。',
          body=rd('p35', 'body.html'),
-         js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), 'SVG'] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
+         js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), 'SVG', ('shared', 'test.js')] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
             [('shared', 'tools.js'), ('p35', 'boot.js')]),
 ]
-SCRIPTS = ['shared/pictures.js', 'shared/lessons.js']
+SCRIPTS = ['shared/pictures.js', 'shared/beats.js', 'shared/lessons.js']
 for P in PAGES:
     body = P['body']
     assert body.startswith('</style>\n</head>\n'), P['out']
@@ -124,6 +127,20 @@ for P in PAGES:
             t = t.replace(f'<script src="{s}"></script>', '<script>\n' + open(os.path.join(R, s), encoding='utf8').read() + '</script>')
         t = t.replace('<link rel="stylesheet" href="shared/style.css">', '<style>' + rd('shared', 'style.css') + '</style>')
         wr('build/' + P['out'] + '.html', t)
+
+# ---------- 過關標準（和各段過關頁一致，tests/new-pass.js 會核對） ----------
+PASS = [
+    (1, 8, '第 1 段過關', [('大小寫配對', 26, 24), ('看字母說音', 26, 22), ('聽字找開頭字母', 10, 8), ('默寫 a～z', 26, 24)]),
+    (2, 16, '第 2 段過關', [('看字唸', 10, 8), ('聽寫', 10, 7), ('新字遷移', 5, 3), ('看英文說中文', 20, 16)]),
+    (3, 24, '第 3 段過關', [('看字唸', 10, 8), ('聽寫', 10, 7), ('新字遷移', 5, 3), ('看英文說中文', 20, 16)]),
+    (4, 32, '第 4 段過關', [('看字唸', 10, 8), ('聽寫', 10, 7), ('新字遷移', 5, 3), ('看英文說中文', 20, 16), ('拆音節', 5, 4)]),
+    (5, 40, '期末過關', [('看字唸並說中文', 50, 45), ('長字聽寫', 30, 24), ('拆音節', 10, 8)]),
+]
+pass_rows = ''.join(f'<tr><th scope="row">{html.escape(t_)}<small>第 {n} 堂</small></th><td>{"；".join(f"{html.escape(l)} {m} 題對 {k} 題" for l, m, k in parts)}</td></tr>' for b, n, t_, parts in PASS)
+PASS_HTML = f'''<section class="bk" id="pass"><h2>過關標準<small>每段最後一堂考</small></h2>
+<table class="passt"><tbody>{pass_rows}</tbody></table>
+<p class="muted">每一項都達到才算過關。沒過的學生只重練沒過的項目再考，不卡全班進度。</p></section>
+'''
 
 # ---------- 首頁 ----------
 BLK = {1: '字母大小寫與常見發音', 2: '短母音、CVC', 3: '長母音、字尾 e、母音組合', 4: '子音組合、字尾整塊、音節', 5: '總複習、長字聽寫'}
@@ -142,12 +159,15 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 .lc{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:var(--card,#fff);color:inherit;text-decoration:none;border:2px solid rgba(0,0,0,.08);box-shadow:0 2px 0 rgba(0,0,0,.06)}
 .lc b{font-size:28px;line-height:1}.lc span{font-size:15px;line-height:1.3}
 .lc:hover,.lc:focus-visible{border-color:currentColor}
-.lc.test{background:#fff4cc}
+.lc.test{background:#fff4cc;color:#16224f}
+.passt{border-collapse:collapse;width:100%;background:var(--panel);border-radius:14px;overflow:hidden}
+.passt th,.passt td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.passt th small{display:block;font-weight:400;color:var(--soft)}
 </style>
 </head>
 <body>
-<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用。點一堂課就會打開那一堂；每堂 90 分鐘的流程在頁面下方「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂）。</p></div></header>
-''' + cards + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
+<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用，<b>每堂 90 分鐘</b>，共 40 堂。點一堂課就會打開那一堂；每堂的 90 分鐘流程在頁面「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂），標準見下方<a href="#pass">過關標準</a>。</p></div></header>
+''' + cards + PASS_HTML + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
 <footer class="muted credit">Phonics sounds: Phonicademy (phonicademy.com)</footer></div>
 </body>
 </html>

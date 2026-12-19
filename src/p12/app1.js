@@ -40,18 +40,7 @@ function drawN(key,pool,n,keyFn=x=>x){const out=[],seen=new Set();let guard=pool
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add('hide'),3200)}
 const store={get(k,d){try{const v=localStorage.getItem('bhp12-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bhp12-'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('bhp12-'+k)}catch(e){}}};
 
-/* 語音：電腦內建英文語音優先，沒有就用 Claude 語音 */
-let slow=false,voice=null,tts=null;
-function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny|Ava|Allison/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{});
-function say(text){
-  const t0=String(text).trim();if(/^(the|a)$/i.test(t0))text=t0+' cat';
-  if(voice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=slow?.6:.85;speechSynthesis.speak(u);return}catch(e){}}
-  if(tts){tts.speak(text,{language:'en',rate:slow?.7:.9}).catch(e=>{if(e?.code!=='viewer_stopped')toast('語音暫時無法播放，請老師唸')});return}
-  toast('這台電腦沒有英文語音，請老師唸');
-}
-const sayW=w=>say(String(w).replace('-',' '));
+/* 語音與音檔播放在 shared/audio.js */
 
 /* ========== 老師錄音（字母音） ========== */
 let mr=null;
@@ -68,8 +57,7 @@ async function recToggle(l,btn,done){
   mr.start();btn.textContent='停止（最多 4 秒）';btn.classList.add('rec');
   setTimeout(()=>{if(mr&&mr.state==='recording')mr.stop()},4000);
 }
-function playSrc(v){try{new Audio(v).play().catch(()=>toast('這段聲音無法播放'))}catch(e){toast('這段聲音無法播放')}}
-function playRec(l,def){const v=def?null:store.get(recKey(l),null),s=sfxOf(l);if(v){playSrc(v);return true}if(s){playSrc(s);return true}toast(`還沒有 ${l} 的錄音，請老師示範 /${SND[l]}/`);return false}
+function playRec(l,def){AUD.replay=()=>playRec(l,def);const v=def?null:store.get(recKey(l),null),s=sfxOf(l);if(v){playSrc(v,null,1);return true}if(s){playSrc(s,null,1);return true}toast(`還沒有 ${l} 的錄音，請老師示範 /${SND[l]}/`);return false}
 
 /* ========== 狀態 ========== */
 let S={n:store.get('n',1),a:null,scope:'this'};
@@ -93,14 +81,14 @@ function render(){
    try{if(location.hash!=='#n='+S.n)history.replaceState(null,'','#n='+S.n)}catch(e){}}
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=L.b===1?'第 1 段：26 個字母的大小寫與常見發音':'第 2 段：短母音與 CVC';
-  $('acts').innerHTML=L.acts.map(a=>`<button role="tab" aria-selected="${a===S.a}" class="${a===S.a?'on':''}" data-a="${a}">${ACTN[a]}</button>`).join('');
+  $('acts').innerHTML=actsHTML(L);
   const canScope=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
   $('scope').classList.toggle('hide',!canScope);
   $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.scope));
   const F=L.b===1?FLOW1:FLOW2;
   $('notesBody').innerHTML=`<h4>目標</h4><ul><li>${esc(L.goal)}</li></ul><h4>怎麼教</h4><ul>${L.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>常見錯誤</h4><ul>${L.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  <h4>90 分鐘流程（對應本頁活動）</h4><ul>${(L.n===8||L.n===16?[['複習','45 分','快閃、連連看、聽音找圖'],['過關測驗','45 分','過關分頁，一對一和全班一起做']]:F).map(r=>`<li>${esc(r[0])}　${esc(r[1])}：${esc(r[2])}</li>`).join('')}</ul>`;
-  const st=$('stage');st.innerHTML='';st.onclick=null;
+  ${flowHTML(L.n===8||L.n===16?[['複習','45 分','快閃、連連看、聽音找圖'],['過關測驗','45 分','過關分頁，一對一和全班一起做']]:F)}`;
+  const st=$('stage');st.innerHTML='';st.onclick=null;sndReset();
   ({letters:actLetters,cards:actCards,confuse:actConfuse,write:actWrite,match:actMatch,hearL:actHearL,hearP:actHearP,flash:actFlash,blend:actBlend,ladder:actLadder,listen:actListen,kspell:actK,sents:actSents,sight:actSight,dict:actDict,spell:actSpell,transfer:actTransfer,test1:actTest1,test2:actTest2})[S.a](st,L);
   snap();
 }

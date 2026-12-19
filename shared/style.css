@@ -196,3 +196,15 @@ button.rec,.btnlike.rec{background:var(--bad);color:#fff}
 .moreacts{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--panel) 60%,transparent)}
 .passbox{border:3px solid var(--band);border-radius:14px;padding:10px 14px;background:var(--bg)}
 .passbox ul{margin:4px 0;padding-inline-start:1.3em}
+/* ---- 本堂的字、拼讀任務 ---- */
+.tier{border:2px solid var(--line);border-radius:14px;padding:4px 14px}
+.tier summary{cursor:pointer;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.tierb{display:grid;gap:10px;padding:6px 0 10px}
+.tierb .vm{border-top:1px dashed var(--line);padding-top:8px}
+.qbody{display:flex;flex-direction:column;gap:12px;min-height:30vh;justify-content:center}
+.qtiles .tile{font:inherit;cursor:pointer}
+.tile.hl{outline:4px solid var(--band);outline-offset:2px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.kind{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.kind .n{font-size:calc(28px*var(--fs));font-weight:900}
+.dual{display:grid;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:8px}

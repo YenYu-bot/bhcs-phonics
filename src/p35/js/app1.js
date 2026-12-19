@@ -55,7 +55,7 @@ function playClips(list,inner){const L=list.map(sfxOf).filter(Boolean);if(!L.len
 function playSound(id,def){AUD.replay=()=>playSound(id,def);const x=SOUNDS[id];const v=def?null:store.get(recKey(id),null);if(v){playSrc(v,null,1);return true}
   if(x&&x.clips.length&&playClips(x.clips,1))return true;toast(`這個音請老師示範 /${x?x.ipa:''}/`);return false}
 /* ========== 狀態 ========== */
-let S={n:Math.max(17,Math.min(40,store.get('n',17))),a:null,scope:'this'};
+let S={n:Math.max(17,Math.min(40,store.get('n',17))),a:null,scope:'core'};
 const curL=()=>LBY[S.n];
 function setLesson(n){S.n=n;S.a=LBY[n].acts[0];store.set('n',n);render()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({n:S.n,a:S.a,scope:S.scope}))}
@@ -64,6 +64,7 @@ const allScope=L=>S.scope==='all'||noTeach(L);
 function curWords(L){
   if(noTeach(L))return L.n===40?ALLW:reviewWords(L);
   if(S.scope==='all')return taughtTo(L.n);
+  if(S.scope==='core'&&hasCore(L))return coreOf(L);
   const t=teach(L);return [...t,...(L.sets||[]).flat().filter(w=>!t.includes(w)&&ZH[w])];
 }
 function flowOf(L){
@@ -76,7 +77,7 @@ function flowOf(L){
   const r=[['快閃複習','5 分','快閃（範圍選「已學全部」）'],['新的音',h('sounds')?'10 分':'10 分',h('sounds')?'聲音卡、拼讀板':'拼讀板'],['圖卡與中文意思','10 分','圖卡'],third,
    ['遊戲','15 分',['連連看',h('hearP')?'聽音找圖':'','聽音選字',h('sort')&&third[0]!=='分類'?'分類':'',h('syll')&&third[0]!=='拆音節'?'拆音節':''].filter(Boolean).join('、')],
    ['書寫練習','10 分','寫字板'],['聽音拼寫與聽寫','15 分','聽音拼寫，再用紙筆聽寫'],['句子與新字遷移','15 分',(h('sight')?'高頻字、':'')+'句子朗讀'+(h('transfer')?'、新字遷移':'')+'，回家用 VocabMaster 複習']];
-  if(L.n===32)return [['新的音：/ə/ 和 VC|V 翻回','10 分','聲音卡、拼讀板'],['分類：第一個母音長還是短','10 分','分類'],['拆音節','15 分','拆音節（聽音拍節 → 拼字切塊 → 重音）'],['圖卡與中文意思','10 分','圖卡'],['第 4 段過關','45 分','第 4 段過關分頁；高頻字和其他練習放在「更多練習」']];
+  if(L.n===32)return [['新的音：/ə/','10 分','聲音卡'],['VC|V 翻回','10 分','拼讀任務（聽、推在一起讀、揭曉圖和中文、換音、短句、新字）'],['分類：第一個母音長還是短','10 分','分類'],['拆音節','15 分','拆音節（聽音拍節 → 拼字切塊 → 重音）'],['第 4 段過關','45 分','第 4 段過關分頁；拼讀板、高頻字和其他練習放在「更多練習」']];
   return r;
 }
 function render(){
@@ -88,13 +89,18 @@ function render(){
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=BT[L.b];
   $('acts').innerHTML=actsHTML(L);
-  const canScope=SCOPED.includes(S.a)&&!noTeach(L)&&L.n!==17;
+  const canScope0=SCOPED.includes(S.a)&&!noTeach(L)&&L.n!==17;
+  const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));
   $('scope').classList.toggle('hide',!canScope);
-  $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.scope));
+  {const eff=S.scope==='core'&&!hasCore(L)?'this':S.scope;const sb=k=>$('scope').querySelector(`[data-sc="${k}"]`);
+   $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===eff));
+   sb('core').classList.toggle('hide',!hasCore(L));sb('all').classList.toggle('hide',!canScope0&&L.n===17);
+   if(hasCore(L)){sb('core').textContent=`必教 ${coreOf(L).length} 字`;sb('this').textContent=`本堂全部 ${coreOf(L).length+extraOf(L).length} 字`}else{sb('this').textContent='本堂'}}
+  tierHTML(L);
   $('notesBody').innerHTML=`<h4>目標</h4><ul><li>${esc(L.goal)}</li></ul>${L.how.length?`<h4>怎麼教</h4><ul>${L.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${L.err.length?`<h4>常見錯誤</h4><ul>${L.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  ${flowHTML(flowOf(L))}`;
+  ${flowHTML(flowOf(L),L)}`;
   const st=$('stage');st.innerHTML='';st.onclick=null;sndReset();
-  ({sounds:actSounds,cards:actCards,blend:actBlend,ladder:actLadder,write:actWrite,match:actMatch,listen:actListen,spell:actSpell,hearP:actHearP,flash:actFlash,sort:actSort,syll:actSyll,sight:actSight,sents:actSents,dict:actDict,transfer:actTransfer,test3:actTest3,test4:actTest4,test5:actTest5})[S.a](st,L);
+  ({quest:actQuest,sounds:actSounds,cards:actCards,blend:actBlend,ladder:actLadder,write:actWrite,match:actMatch,listen:actListen,spell:actSpell,hearP:actHearP,flash:actFlash,sort:actSort,syll:actSyll,sight:actSight,sents:actSents,dict:actDict,transfer:actTransfer,test3:actTest3,test4:actTest4,test5:actTest5})[S.a](st,L);
   snap();
 }
 document.addEventListener('click',e=>{

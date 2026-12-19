@@ -210,7 +210,7 @@ const lettersTo=n=>[...new Set(LS.filter(L=>L.b===1&&L.n<=n).flatMap(L=>L.letter
 const b1Words=ls=>ls.flatMap(l=>B1W[l].map(([w])=>w));
 const REVIEW2=taughtTo(15);
 const ACTN={letters:'字母卡',cards:'圖卡',confuse:'易混字母',write:'寫字板',match:'連連看',hearL:'聽音找字母',hearP:'聽音找圖',flash:'快閃',blend:'拼讀板',ladder:'換一個字母',listen:'聽音選字',kspell:'c、k、ck',sents:'句子朗讀',sight:'高頻字',dict:'紙筆聽寫',spell:'聽音拼寫',transfer:'新字遷移',test1:'第 1 段過關',test2:'第 2 段過關'};
-const SCOPED=['cards','match','hearL','hearP','flash','write','listen','dict'];
+const SCOPED=['cards','match','hearL','hearP','flash','write','listen','dict','spell'];
 const IPA={a:'æ',e:'ɛ',i:'ɪ',o:'ɑ',u:'ʌ',b:'b',c:'k',d:'d',f:'f',g:'g',h:'h',j:'dʒ',k:'k',l:'l',m:'m',n:'n',p:'p',r:'r',s:'s',t:'t',v:'v',w:'w',x:'ks',y:'j',z:'z',ck:'k',ll:'l',ss:'s',ff:'f',zz:'z',qu:'kw'};
 const seg=w=>{const o=[];let i=0;w=w.toLowerCase();while(i<w.length){const two=w.slice(i,i+2);if(['ck','ll','ss','ff','zz','qu'].includes(two)){o.push(two);i+=2}else{o.push(w[i]);i++}}return o};
 
@@ -254,7 +254,7 @@ async function recToggle(l,btn,done){
 function playRec(l,def){AUD.replay=()=>playRec(l,def);const v=def?null:store.get(recKey(l),null),s=sfxOf(l);if(v){playSrc(v,null,1);return true}if(s){playSrc(s,null,1);return true}toast(`還沒有 ${l} 的錄音，請老師示範 /${SND[l]}/`);return false}
 
 /* ========== 狀態 ========== */
-let S={n:store.get('n',1),a:null,scope:'this'};
+let S={n:store.get('n',1),a:null,scope:'core'};
 const curL=()=>LS[S.n-1];
 function setLesson(n){S.n=n;S.a=LS[n-1].acts[0];store.set('n',n);render()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({n:S.n,a:S.a,scope:S.scope}))}
@@ -264,6 +264,7 @@ function curLetters(L){return allScope(L)?lettersTo(Math.min(L.n,8)):L.letters.s
 function curWords(L){
   if(L.b===1)return b1Words(curLetters(L));
   if(L.n===16)return REVIEW2;
+  if(S.scope==='core'&&hasCore(L))return coreOf(L);
   return allScope(L)?taughtTo(L.n):[...teach(L),...(L.sets||[]).flat().filter(w=>!teach(L).includes(w))];
 }
 
@@ -276,14 +277,19 @@ function render(){
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=L.b===1?'第 1 段：26 個字母的大小寫與常見發音':'第 2 段：短母音與 CVC';
   $('acts').innerHTML=actsHTML(L);
-  const canScope=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
+  const canScope0=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
+  const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));
   $('scope').classList.toggle('hide',!canScope);
-  $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.scope));
+  {const eff=S.scope==='core'&&!hasCore(L)?'this':S.scope;const sb=k=>$('scope').querySelector(`[data-sc="${k}"]`);
+   $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===eff));
+   sb('core').classList.toggle('hide',!hasCore(L));sb('all').classList.toggle('hide',!canScope0&&L.n===9);
+   if(hasCore(L)){sb('core').textContent=`必教 ${coreOf(L).length} 字`;sb('this').textContent=`本堂全部 ${coreOf(L).length+extraOf(L).length} 字`}else{sb('this').textContent='本堂'}}
+  tierHTML(L);
   const F=L.b===1?FLOW1:FLOW2;
   $('notesBody').innerHTML=`<h4>目標</h4><ul><li>${esc(L.goal)}</li></ul><h4>怎麼教</h4><ul>${L.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>常見錯誤</h4><ul>${L.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  ${flowHTML(L.n===8||L.n===16?[['複習','45 分','快閃、連連看、聽音找圖'],['過關測驗','45 分','過關分頁，一對一和全班一起做']]:F)}`;
+  ${flowHTML(F,L)}`;
   const st=$('stage');st.innerHTML='';st.onclick=null;sndReset();
-  ({letters:actLetters,cards:actCards,confuse:actConfuse,write:actWrite,match:actMatch,hearL:actHearL,hearP:actHearP,flash:actFlash,blend:actBlend,ladder:actLadder,listen:actListen,kspell:actK,sents:actSents,sight:actSight,dict:actDict,spell:actSpell,transfer:actTransfer,test1:actTest1,test2:actTest2})[S.a](st,L);
+  ({quest:actQuest,letters:actLetters,cards:actCards,confuse:actConfuse,write:actWrite,match:actMatch,hearL:actHearL,hearP:actHearP,flash:actFlash,blend:actBlend,ladder:actLadder,listen:actListen,kspell:actK,sents:actSents,sight:actSight,dict:actDict,spell:actSpell,transfer:actTransfer,test1:actTest1,test2:actTest2})[S.a](st,L);
   snap();
 }
 document.addEventListener('click',e=>{
@@ -389,13 +395,38 @@ function sndChecked(){try{sessionStorage.setItem('bhp-sndchk','1')}catch(e){}doc
 /* ========== 上課路線：主線活動、更多練習、90 分鐘流程 ==========
    兩個教學頁共用。MAIN 是每堂「上課主線」的活動，照順序做；其他活動收在「更多練習」，素材都保留。 */
 const LESSON_MIN=90;
-const MAIN={
-  32:['sounds','blend','sort','syll','cards','test4']
-};
-const mainOf=L=>MAIN[L.n]||null;
+/* 每堂的上課路線：照 90 分鐘流程排的主線活動。回傳 [[名稱, 'N 分', 說明, 活動], …]；
+   活動是 null 的列（例如作業）只出現在流程，不是按鈕。過關堂和總複習堂用各頁自己的流程。 */
+const R=(name,min,desc,act)=>[name,min+' 分',desc,act||null];
+function routeOf(L){
+  const h=a=>L.acts.includes(a)||(a==='quest'&&typeof questOK==='function'&&questOK(L));
+  const n=L.n;
+  if(n<=7){/* 第 1 段 */
+    if(n===7)return [R('字母卡',10,'Y、Z 的大小寫、字母名、字母音','letters'),R('易混字母',10,'b／d、p／q、m／n 這些容易搞混的字母','confuse'),R('圖卡與中文意思',10,'圖卡','cards'),R('口頭合音',10,'只聽音、不看字，說出是什麼字，再揭曉','quest'),R('聽音找字母',10,'聽音找字母','hearL'),R('書寫練習',15,'寫字板：先描再自己寫','write'),R('聽音拼寫',10,'聽字母音，點出字母','spell'),R('遊戲',10,'連連看','match'),R('作業',5,'描寫本堂字母，回家說圖卡字給家人聽')];
+    if(!h('quest'))return [R('字母卡',15,'大小寫、字母名、字母音','letters'),R('圖卡與中文意思',15,'圖卡','cards'),R('聽音找字母',15,'聽音找字母','hearL'),R('書寫練習',15,'寫字板：先描再自己寫','write'),R('聽音拼寫',10,'聽字母音，點出字母','spell'),R('遊戲',15,'連連看','match'),R('作業',5,'描寫本堂字母，回家說圖卡字給家人聽')];
+    return [R('字母卡',15,'大小寫、字母名、字母音','letters'),R('圖卡與中文意思',15,'圖卡','cards'),R('口頭合音',10,'只聽音、不看字，說出是什麼字，再揭曉','quest'),R('聽音找字母',10,'聽音找字母','hearL'),R('書寫練習',15,'寫字板：先描再自己寫','write'),R('聽音拼寫',10,'聽字母音，點出字母','spell'),R('遊戲',10,'連連看','match'),R('作業',5,'描寫本堂字母，回家說圖卡字給家人聽')];}
+  if(n===8)return [R('快閃複習',15,'26 個字母，先說字母名再說字母音','flash'),R('連連看',15,'大寫 ↔ 小寫、字母 ↔ 圖','match'),R('聽音找圖',15,'聽音找圖','hearP'),R('第 1 段過關',45,'過關分頁，一對一和全班一起做','test1')];
+  if(n===16)return [R('高頻字',10,'高頻字','sight'),R('句子朗讀',10,'句子朗讀','sents'),R('快閃與連連看',15,'快閃、連連看','flash'),R('聽音選字',10,'聽音選字','listen'),R('第 2 段過關',45,'過關分頁，一對一和全班一起做','test2')];
+  if(n===24)return [R('高頻字',15,'高頻字','sight'),R('複習遊戲',15,'圖卡、連連看','cards'),R('聽音拼寫',15,'聽音拼寫','spell'),R('句子與聽寫',15,'句子朗讀、紙筆聽寫','sents'),R('第 3 段過關',30,'第 3 段過關分頁','test3')];
+  if(n===32)return [R('新的音：/ə/',10,'聲音卡','sounds'),R('VC|V 翻回',10,'拼讀任務（聽、推在一起讀、揭曉圖和中文、換音、短句、新字）','quest'),R('分類：第一個母音長還是短',10,'分類','sort'),R('拆音節',15,'拆音節（聽音拍節 → 拼字切塊 → 重音）','syll'),R('第 4 段過關',45,'第 4 段過關分頁；拼讀板、高頻字和其他練習放在「更多練習」','test4')];
+  if(n>=38||!h('quest'))return null;
+  const fresh=h('sounds')?R('新的音',10,'聲音卡：口型、預設音，再看例字','sounds'):R('新規則',10,'拼讀板：一格一格唸，再連起來','blend');
+  const quest=R('拼讀任務',n>=33?20:25,'必教字：聽每個音 → 推在一起讀 → 揭曉圖和中文 → 換一個音 → 讀短句 → 試讀新字','quest');
+  const warm=R('快閃複習',5,'快閃（範圍選「已學全部」）','flash');
+  if(n<=15){const third=n===15?R('c、k、ck',10,'c、k、ck','kspell'):R('換一個字母',10,'換一個字母','ladder');
+    return [warm,R('新規則',10,'拼讀板：一格一格唸，再連起來','blend'),quest,third,R('聽音選字',10,'聽音選字（必教字）','listen'),R('聽音拼寫',15,'聽音拼寫，再用紙筆聽寫','spell'),R('書寫練習',15,'寫字板','write')];}
+  if(n<=31){const mid=h('syll')&&n>=29?R('拆音節',10,'拆音節','syll'):R('換字',10,'換字','ladder');
+    const game=h('sort')?R('分類',10,'分類','sort'):R('聽音選字',10,'聽音選字（必教字）','listen');
+    return [warm,fresh,quest,mid,game,R('聽音拼寫',15,'聽音拼寫，再用紙筆聽寫','spell'),R('書寫練習',15,'寫字板','write')];}
+  /* 第 33～37 堂：長字 */
+  const game=h('sort')?R('分類',10,'分類','sort'):R('聽音選字',10,'聽音選字（必教字）','listen');
+  return [warm,fresh,quest,R('拆音節',15,'聽音拍節 → 拼字切塊 → 重音','syll'),game,R('聽音拼寫',15,'聽音拼寫，再用紙筆聽寫','spell'),R('書寫練習',15,'寫字板','write')];
+}
+const mainOf=L=>{const r=routeOf(L);if(!r)return null;return [...new Set(r.map(x=>x[3]).filter(a=>a&&L.acts.includes(a)))]};
 function actsHTML(L){
   const m=mainOf(L);
-  const btn=(a,i)=>`<button role="tab" aria-selected="${a===S.a}" class="${a===S.a?'on':''}" data-a="${a}">${i!=null?`<span class="stepn">${i+1}</span>`:''}${ACTN[a]}</button>`;
+  const nm=a=>a==='quest'&&L.b===1?'口頭合音':ACTN[a];
+  const btn=(a,i)=>`<button role="tab" aria-selected="${a===S.a}" class="${a===S.a?'on':''}" data-a="${a}">${i!=null?`<span class="stepn">${i+1}</span>`:''}${nm(a)}</button>`;
   if(!m)return L.acts.map(a=>btn(a)).join('');
   const more=L.acts.filter(a=>!m.includes(a));const open=more.includes(S.a)||!!S.more;
   return `<span class="actlbl">上課主線</span>${m.map((a,i)=>btn(a,i)).join('')}${more.length?`<button class="moreT" id="moreT" aria-expanded="${open}">更多練習（${more.length}）${open?'▲':'▼'}</button>
@@ -403,8 +434,129 @@ function actsHTML(L){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#moreT');if(!b)return;S.more=!(b.getAttribute('aria-expanded')==='true');$('acts').innerHTML=actsHTML(curL())});
 const flowMin=rows=>rows.reduce((s,r)=>s+(parseInt(r[1],10)||0),0);
-function flowHTML(rows){const sum=flowMin(rows);
-  return `<h4>${LESSON_MIN} 分鐘流程（對應本頁活動）</h4><ol>${rows.map(r=>`<li>${esc(r[0])}　${esc(r[1])}：${esc(r[2])}</li>`).join('')}</ol><p class="muted" style="margin:0 0 8px">合計 ${sum} 分鐘${sum!==LESSON_MIN?`（<b class="fail">和 ${LESSON_MIN} 分鐘不合</b>）`:''}</p>`}
+function flowHTML(rows,L){if(L&&routeOf(L))rows=routeOf(L);const sum=flowMin(rows);const m=L?mainOf(L):null;
+  return `<h4>${LESSON_MIN} 分鐘流程（對應本頁活動）</h4><ol>${rows.map(r=>`<li>${esc(r[0])}　${esc(r[1])}：${esc(r[2])}${r[3]&&m&&!m.includes(r[3])?'':''}</li>`).join('')}</ol>${m?'<p class="muted" style="margin:0">「上課主線」的按鈕就是照這個順序排的；其他活動在「更多練習」。</p>':''}<p class="muted" style="margin:0 0 8px">合計 ${sum} 分鐘${sum!==LESSON_MIN?`（<b class="fail">和 ${LESSON_MIN} 分鐘不合</b>）`:''}</p>`}
+/* ========== 每堂三層字：必教字、額外練習字、新字遷移 ==========
+   必教字：每堂 6～8 個，從每一組拼法輪流挑，有圖的先挑。上課主線只用必教字，其他字放「額外練習」，素材都保留。 */
+const HOMOS=typeof HOMO==='object'?HOMO:{};
+const CORE_N=8;
+const CORE_FIX={};/* 要手動指定某堂的必教字，寫在這裡：{堂次:['字',…]} */
+const _core={};
+function coreOf(L){if(_core[L.n])return _core[L.n];
+  if(CORE_FIX[L.n])return _core[L.n]=CORE_FIX[L.n];
+  const fams=(L.fam||[]).map(f=>f[1].filter(w=>ZH[w]&&!HOMOS[w]&&(w.length>=3||L.n===23)));
+  const ord=fams.map(ws=>[...ws.filter(w=>PIC[w]),...ws.filter(w=>!PIC[w])]);
+  const out=[];let i=0;while(out.length<CORE_N&&ord.some(o=>o.length>i)){for(const o of ord){if(o[i]&&out.length<CORE_N&&!out.includes(o[i]))out.push(o[i])}i++}
+  return _core[L.n]=out.length>=6?out:[]}
+const hasCore=L=>coreOf(L).length>0;
+const extraOf=L=>{const c=coreOf(L);return [...new Set([...teach(L),...(L.sets||[]).flat()])].filter(w=>ZH[w]&&!c.includes(w))};
+const newOf=L=>(L.trans||[]).slice(0,3);
+/* 回家複習：VocabMaster「匯入單字」的格式是一行一個「英文 | 中文」 */
+const vmText=ws=>ws.filter(w=>ZH[w]).map(w=>`${w} | ${ZH[w]}`).join('\n');
+function copyText(txt,okMsg){const done=()=>toast(okMsg);
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>fallback());else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=txt;ta.className='vh';document.body.append(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('無法自動複製')}ta.remove()}}
+function tierHTML(L){const box=$('tier');if(!box)return;
+  if(!hasCore(L)){box.classList.add('hide');box.innerHTML='';return}
+  const c=coreOf(L),x=extraOf(L),nw=newOf(L);
+  box.classList.remove('hide');
+  box.innerHTML=`<summary><b>本堂的字</b>　必教 ${c.length} 字：<span class="en">${c.map(esc).join('、')}</span>　｜　額外練習 ${x.length} 字　｜　新字遷移 ${nw.length} 字</summary>
+  <div class="tierb"><div><b>必教字</b>（上課主線和「必教字」範圍只用這些）<div class="chips">${c.map(w=>`<button class="en" data-say="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>
+  <div><b>額外練習字</b>（範圍選「本堂全部」時出現；時間夠、分組或回家練）<p class="en" style="margin:4px 0">${x.map(esc).join('、')||'—'}</p></div>
+  <div><b>新字遷移</b>（沒教過的字，看學生會不會自己唸）<p class="en" style="margin:4px 0">${nw.map(esc).join('、')||'—'}</p></div>
+  <div class="vm"><b>回家複習（VocabMaster）</b><p class="muted" style="margin:2px 0 6px">在 VocabMaster 建一個課程，例如「百宏拼讀第 ${L.n} 堂」，指派給班級。到「單字 → 匯入單字」選這個課程，貼上下面複製的字表（一行一個「英文 | 中文」）。學生每天回家做 10 分鐘每日任務。這裡只複製文字，不會改到 VocabMaster。</p>
+  <div class="row"><button class="pri" id="vmCore">複製必教字（${c.length}）</button><button id="vmAll">複製本堂全部（${c.length+x.length}）</button></div></div></div>`;
+  $('vmCore').onclick=()=>copyText(vmText(c),'已複製必教字，貼到 VocabMaster 的「匯入單字」');
+  $('vmAll').onclick=()=>copyText(vmText([...c,...x]),'已複製本堂全部的字，貼到 VocabMaster 的「匯入單字」');
+}
+
+/* ========== 拼讀任務：把活動串成一個任務 ==========
+   聽每個音 → 推在一起讀 → 揭曉圖和中文 → 換一個音 → 讀短句 → 試讀沒教過的新字。
+   第 1 段：認得幾個字母音以後，就做「口頭合音」：只聽音、不看字，說出是什麼字，再揭曉。 */
+const IPA2C={t:'t',n:'n',l:'l',s:'s',p:'p',k:'c',m:'m','ɪ':'i',d:'d','eɪ':'ai',b:'b','æ':'a',r:'r',i:'ee','ɛ':'e','oʊ':'oa','aɪ':'igh','ʌ':'u',f:'f',h:'h','ɑ':'o',g:'g',w:'w','dʒ':'j','tʃ':'ch','ʃ':'sh','ɚ':'ur',u:'oo','ŋ':'ng',v:'v','aʊ':'ow','ɝ':'ur','ɑr':'ar',z:'z','ɔr':'or','ŋk':'nk','θ':'th','ʊ':'oo-book','ɔɪ':'oi',ju:'u-e','ɔ':'aw',ks:'x','ð':'th-voiced',j:'y',kw:'qu'};
+const IPAKEYS=Object.keys(IPA2C).sort((a,b)=>b.length-a.length);
+function ipaClips(ipa){const out=[];let s=ipa;while(s){const k=IPAKEYS.find(k=>s.startsWith(k));if(!k)return null;out.push(IPA2C[k]);s=s.slice(k.length)}return out}
+const P12C={ck:'c',ll:'l',ss:'s',ff:'f',zz:'z',qu:'qu'};
+/* 一個字的聲音格：[{t:拼法, clips:[預設音], ipa}]；不發音的字母不算一格 */
+function qUnits(w){
+  if(typeof SEG3==='object'&&SEG3[w])return SEG3[w].filter(x=>x[2]!=='b'&&x[2]!=='x').map(x=>({t:x[0],ipa:x[1],clips:ipaClips(x[1])}));
+  return seg(w).map(g=>({t:g,ipa:(typeof IPA==='object'&&IPA[g])||'',clips:[P12C[g]||g].filter(k=>sfxOf(k))}));
+}
+const isLong=w=>typeof SYL3==='object'&&!!SYL3[w];
+/* 換一個音：同一堂或已學的字裡，只差第一格的字；找不到就用換字的下一個字 */
+function swapOf(w,L){const U=qUnits(w).map(u=>u.t+'/'+u.ipa);const pool=[...new Set([...coreOf(L),...extraOf(L),...(typeof taughtTo==='function'?taughtTo(L.n):[])])].filter(x=>x!==w&&ZH[x]);
+  const same=x=>{const V=qUnits(x).map(u=>u.t+'/'+u.ipa);return V.length===U.length&&V.slice(1).join()===U.slice(1).join()&&V[0]!==U[0]};
+  const a=pool.filter(same);if(a.length)return pick(a);
+  /* 換字梯的下一個字（只差一格的才用） */
+  for(const lad of (L.ladders||[])){const i=lad.indexOf(w);const x=i>=0?lad[i+1]:null;if(x&&ZH[x]){const V=qUnits(x).map(u=>u.t+'/'+u.ipa);if(V.length===U.length&&V.filter((v,j)=>v!==U[j]).length===1)return x}}
+  return null}
+function sentFor(L,ws){const S_=L.sents||[];const has=s=>ws.some(w=>new RegExp('\\b'+w+'\\b','i').test(s));return S_.find(has)||S_[0]||null}
+/* 口頭合音用的字：只用已學的字母、子音-短母音-子音，字尾不是 r、w、y（car、cow、key 不是短母音），美式 o 唸 /ɔ/ 的字也不用 */
+const ORAL_NO=['dog','log','fog','hog','jog'];
+function oralPool(L){const ls=lettersTo(L.n);return Object.keys(ZH).filter(w=>/^[a-z]{3}$/.test(w)&&[...w].every(c=>ls.includes(c))&&'aeiou'.includes(w[1])&&!'aeiouy'.includes(w[0])&&!'aeiouwrxy'.includes(w[2])&&!ORAL_NO.includes(w)&&PIC[w])}
+const questOK=L=>L.b===1?L.n<8&&oralPool(L).length>=3:hasCore(L);
+function actQuest(st,L){
+  const oral=L.b===1;
+  const pool=oral?oralPool(L):coreOf(L);
+  if(!pool.length){st.innerHTML='<p class="muted">這一堂沒有拼讀任務。</p>';return}
+  const STEPS=oral?['聽音','說出是什麼字','揭曉']:['聽每個音','推在一起讀','揭曉圖和中文','換一個音','讀短句','試讀新字'];
+  let w=null,k=0,heard=-1,swap=null,sent=null,nw=null,shown={};
+  st.innerHTML=`<div class="row"><b>${oral?'口頭合音':'拼讀任務'}</b><span class="muted" id="qPos"></span><span class="spacer"></span><button id="qWord">換一個字</button></div>
+  <ol class="steps" id="qSteps">${STEPS.map((s,i)=>`<li data-st="${i}">${s}</li>`).join('')}</ol>
+  <p style="margin:0;font-weight:700" id="qHint"></p><div id="qBody" class="qbody"></div>
+  <div class="row center"><button id="qPrev">上一步</button><button class="pri" id="qNext">下一步</button></div>`;
+  const key='q'+L.n;
+  const playUnit=(u,i)=>{heard=i;paint();if(u.clips&&u.clips.length){typeof playClips==='function'?playClips(u.clips):playSrc(sfxOf(u.clips[0]))}else toast(`這一格請老師示範 /${u.ipa}/`)};
+  const playAll=()=>{const U=qUnits(w);let i=0;const go=()=>{if(i>=U.length){heard=-1;paint();return}const u=U[i];heard=i;paint();
+      const L2=(u.clips||[]).map(sfxOf).filter(Boolean);if(!L2.length){toast(`這一格請老師示範 /${u.ipa}/`);i++;setTimeout(go,900);return}
+      let j=0;const nx=()=>{if(j<L2.length)playSrc(L2[j++],nx,1);else{i++;setTimeout(go,350)}};AUD.replay=playAll;nx()};go()};
+  const boxes=(ws,reveal)=>`<div class="tiles qtiles">${qUnits(ws).map((u,i)=>`<button class="tile ${heard===i?'hl':''}" data-u="${i}" aria-label="第 ${i+1} 個音"><b>${reveal?esc(u.t):'？'}</b><i>${reveal&&u.ipa?'/'+esc(u.ipa)+'/':''}</i></button>`).join('')}</div>`;
+  const reveal=x=>`<div class="mid" style="text-align:center">${picHTML(PIC[x]||'')} <span class="zh">${esc(ZH[x]||'')}</span></div>`;
+  function paint(){const B=$('qBody');if(!B)return;
+    st.querySelectorAll('#qSteps li').forEach(li=>{const i=+li.dataset.st;li.classList.toggle('on',i===k);li.classList.toggle('done',i<k)});
+    $('qPrev').disabled=k===0;$('qNext').textContent=k===STEPS.length-1?'下一個字':'下一步';
+    const H=$('qHint');
+    if(oral){
+      if(k===0){H.textContent='只聽，不看字：按「播放每個音」，學生跟著說出每個音。';B.innerHTML=`${boxes(w,false)}<div class="row center"><button class="pri" id="qPlay">播放每個音</button></div>`}
+      else if(k===1){H.textContent='學生把聽到的音連起來，說出是什麼字。說完再按「下一步」揭曉。';B.innerHTML=`${boxes(w,false)}<div class="row center"><button id="qPlay">再聽一次</button></div>`}
+      else{H.textContent='揭曉：看字、看圖，全班一起唸。';B.innerHTML=`<div class="big en" style="text-align:center">${esc(w)}</div>${reveal(w)}`;if(!shown[k]){shown[k]=1;say(w)}}
+    }else if(k===0){
+      if(isLong(w)){H.textContent='先聽整個字，跟著拍手：拍幾拍？（聽音拍節）';B.innerHTML=`<div class="big" style="text-align:center">${Array.from({length:SYL3[w].p.length},()=>'👏').join(' ')}</div><div class="row center"><button class="pri" id="qSay">聽這個字</button></div><p class="muted" style="text-align:center;margin:0">${SYL3[w].p.length} 拍；聽音拍節 <span class="en">${esc(beatOf(w))}</span>（按「下一步」才看到字）</p>`}
+      else{H.textContent='不看字，先聽每個音。按每一格聽一個音，或按「播放每個音」。學生跟著說。';B.innerHTML=`${boxes(w,false)}<div class="row center"><button class="pri" id="qPlay">播放每個音</button></div>`}}
+    else if(k===1){
+      if(isLong(w)){H.textContent='拼字切塊：一塊一塊讀，再連起來讀。學生先讀，老師再按「核對」。';B.innerHTML=`<div class="big en" style="text-align:center">${esc(spDot(w))}</div><div class="row center"><button class="pri" id="qSay">核對（唸整個字）</button></div>`}
+      else{H.textContent='看格子，把音推在一起讀出整個字。學生先讀，老師再按「核對」。';B.innerHTML=`${boxes(w,true)}<div class="row center"><button class="pri" id="qJoin">推在一起・核對</button></div>`}}
+    else if(k===2){H.textContent='學生讀過了，揭曉圖和中文。';B.innerHTML=`<div class="big en" style="text-align:center">${esc(w)}</div>${reveal(w)}`;if(!shown[k]){shown[k]=1;sayW(w)}}
+    else if(k===3){if(!swap){H.textContent='這個字沒有適合換音的字，直接下一步。';B.innerHTML='';return}
+      const A=qUnits(w),Bu=qUnits(swap);
+      H.textContent='換一個音：看哪一格變了，讀出新字，再按「核對」。';B.innerHTML=`<div class="row center en mid">${esc(w)} →</div><div class="tiles qtiles">${Bu.map((u,i)=>`<div class="tile ${A[i]&&A[i].t===u.t?'':'chg'}"><b>${esc(u.t)}</b><i></i></div>`).join('')}</div><div class="row center"><button class="pri" id="qSwap">核對</button></div><div id="qSwapA"></div>`}
+    else if(k===4){if(!sent){H.textContent='這一堂沒有句子，直接下一步。';B.innerHTML='';return}
+      H.textContent='讀短句：學生先讀，點一個字可以聽那個字，最後按「整句唸」。';B.innerHTML=`<div class="sent">${sentHTML(sent,L.n)}</div><div class="row center"><button class="pri" id="qSent">整句唸</button></div>`}
+    else if(k===5){if(!nw){H.textContent='這一堂沒有新字，按「下一個字」。';B.innerHTML='';return}
+      H.textContent='這個字上課沒教過：學生自己試讀，再按「核對」。';B.innerHTML=`<div class="big en" style="text-align:center">${esc(nw)}</div><div class="row center"><button class="pri" id="qNew">核對</button></div><div id="qNewA" class="mid en" style="text-align:center;min-height:1.2em"></div>`}
+  }
+  const start=()=>{w=draw(key,pool);k=0;heard=-1;shown={};
+    if(!oral){swap=swapOf(w,L);sent=sentFor(L,[w,swap].filter(Boolean));const T=(L.trans||[]);nw=T.length?draw(key+'n',T):null}
+    $('qPos').textContent=`本輪還有 ${left(key)} 個字`;paint()};
+  st.onclick=e=>{const b=e.target.closest('button');if(!b||!st.contains(b))return;
+    if(b.id==='qPlay')playAll();
+    else if(b.dataset.u!=null&&!oral&&k===0||b.dataset.u!=null&&oral&&k<2){const u=qUnits(w)[+b.dataset.u];playUnit(u,+b.dataset.u)}
+    else if(b.id==='qSay')sayW(w);
+    else if(b.id==='qJoin'){st.querySelector('.qtiles')?.classList.add('joined');sayW(w)}
+    else if(b.id==='qSwap'){sayW(swap);$('qSwapA').innerHTML=reveal(swap)}
+    else if(b.id==='qSent')say(sent);
+    else if(b.id==='qNew'){say(nw);$('qNewA').textContent=(typeof SPLIT==='object'&&SPLIT[nw]?spDot(nw):nw)+(typeof WIPA==='object'&&WIPA[nw]?'　/'+WIPA[nw]+'/':'')}
+    else if(b.id==='qWord')start();
+    else if(b.id==='qPrev'){if(k>0){k--;paint()}}
+    else if(b.id==='qNext'){if(k<STEPS.length-1){k++;paint()}else start()}};
+  start();
+}
+
+/* 有拼讀任務的堂，把它放在活動最前面 */
+ACTN.quest='拼讀任務';
+LS.forEach(L=>{L.acts=[...L.acts];/* 有幾堂共用同一個活動陣列，先各自複製 */if(questOK(L))L.acts.unshift('quest')});
+/* 有上課主線的堂：主線活動排在最前面，打開這一堂就從主線第 1 步開始 */
+LS.forEach(L=>{const m=mainOf(L);if(m)L.acts=[...m,...L.acts.filter(a=>!m.includes(a))]});
 Object.assign(SVG,XSVG);
 /* ========== 字母卡（含老師錄音） ========== */
 function letterCard(x){
@@ -715,14 +867,33 @@ function runTest(st,cfg){
   st.innerHTML=`<div class="row"><label for="tName">學生姓名</label><input id="tName" style="max-width:14em"><span class="spacer"></span><button id="tNew">換一份新題目</button></div>
   <div class="passbox"><b>過關標準</b>　${esc(cfg.title)}共 ${P.length} 項，<b>每一項都達到</b>才算過關：<ul>${P.map(p=>`<li>${esc(p.label)}：${p.max} 題答對 ${p.need} 題以上</li>`).join('')}</ul><span class="muted">${esc(cfg.passMsg)}。沒過的學生只重練沒過的項目再考，不卡全班進度。</span></div>
   <div class="acts" id="tParts">${P.map((p,k)=>`<button data-p="${k}">${esc(p.label)}（${p.max} 對 ${p.need}）</button>`).join('')}<button data-p="sum">結果</button></div><div id="tBody"></div>`;
-  const val=p=>p.type==='mark'?p.res.filter(Boolean).length:p.num;
-  const fin=p=>p.type==='mark'?p.res.length>=p.items.length:p.num!=null;
+  const val=p=>p.type==='mark'?p.res.filter(Boolean).length:p.type==='dual'?p.res.filter(r=>r&&r.r&&r.m).length:p.num;
+  const fin=p=>p.type==='mark'||p.type==='dual'?p.res.length>=p.items.length:p.num!=null;
+  /* 結果分開看：會拼讀、會拼寫、知道中文（老師才知道要補哪一種） */
+  const kindOf=p=>p.kind||(/中文/.test(p.label)&&p.type!=='dual'?'mean':/聽寫/.test(p.label)?'spell':/看字唸|新字遷移|拆音節/.test(p.label)?'read':'letter');
+  const KN={read:'會拼讀（看字唸出來）',spell:'會拼寫（聽音寫出來）',mean:'知道中文意思',letter:'字母與字母音'};
+  const groups=()=>{const g={};const add=(k,v,m,lab)=>{g[k]=g[k]||{v:0,m:0,parts:[],done:true};g[k].v+=v;g[k].m+=m;g[k].parts.push(lab)};
+    P.forEach(p=>{if(!fin(p)){const k=kindOf(p);g[k]=g[k]||{v:0,m:0,parts:[],done:true};g[k].done=false;if(p.type==='dual'){g.mean=g.mean||{v:0,m:0,parts:[],done:true};g.mean.done=false}return}
+      if(p.type==='dual'){add('read',p.res.filter(r=>r.r).length,p.max,p.label+'（唸）');add('mean',p.res.filter(r=>r.m).length,p.max,p.label+'（中文）')}
+      else add(kindOf(p),val(p),p.max,p.label)});return g};
+  const groupHTML=()=>{const g=groups();const ks=['read','spell','mean','letter'].filter(k=>g[k]);if(!ks.some(k=>k!=='letter'))return '';
+    return `<div class="kinds">${ks.map(k=>{const x=g[k];const pc=x.m?Math.round(x.v/x.m*100):0;return `<div class="kind"><b>${KN[k]}</b><span class="n">${x.done?`${x.v} / ${x.m}`:'還沒做完'}</span><span class="muted">${x.done?pc+'%　':''}${esc(x.parts.join('、'))}</span></div>`}).join('')}</div>`};
+  const groupText=()=>{const g=groups();return ['read','spell','mean'].filter(k=>g[k]&&g[k].done).map(k=>`${KN[k].replace(/（.*）/,'')} ${g[k].v}/${g[k].m}`).join('；')};
   const show=()=>{st.querySelectorAll('#tParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===String(part)));const B=$('tBody');
     if(part==='sum'){const all=P.every(p=>fin(p)&&val(p)>=p.need);
       B.innerHTML=`<div class="res">${P.map(p=>`<div>${esc(p.label)}：${fin(p)?`${val(p)} / ${p.max}　<span class="${val(p)>=p.need?'pass':'fail'}">${val(p)>=p.need?'過':'未過'}</span>`:'<span class="muted">還沒做完</span>'}</div>`).join('')}
-      <p class="mid" style="margin:10px 0 0;font-size:calc(30px*var(--fs))">${P.every(fin)?(all?`<span class="pass">${esc(cfg.passMsg)}</span>`:'<span class="fail">還有項目沒過，只重練沒過的項目再考</span>'):''}</p></div>
+      ${groupHTML()}<p class="mid" style="margin:10px 0 0;font-size:calc(30px*var(--fs))">${P.every(fin)?(all?`<span class="pass">${esc(cfg.passMsg)}</span>`:'<span class="fail">還有項目沒過，只重練沒過的項目再考</span>'):''}</p></div>
       <div class="row" style="margin-top:10px"><button class="pri" id="tCopy">複製結果</button></div><textarea id="tTxt" class="hide" readonly></textarea>`;return}
     const p=P[part];
+    if(p.type==='dual'){if(p.idx>=p.items.length){const r=p.res.filter(x=>x.r).length,m=p.res.filter(x=>x.m).length;B.innerHTML=`<p class="mid" style="text-align:center">這一項完成：唸對 ${r}、中文對 ${m}、兩個都對 ${val(p)} / ${p.items.length}</p><div class="row center"><button data-r="u">上一題重來</button></div>`;return}
+      const x=p.items[p.idx];const cur=p.cur||{};
+      B.innerHTML=`<p class="muted" style="margin:0;text-align:center">${esc(p.hint)}　第 ${p.idx+1} / ${p.items.length} 題</p><div class="big en" style="text-align:center;padding:2vh 0">${p.show(x)}</div>
+       <div class="mid" style="text-align:center;min-height:1.3em;font-size:calc(28px*var(--fs))">${p.ans&&p.answer?p.answer(x):''}</div>
+       <div class="row center">${p.sayOf?'<button data-tsay="1">唸（對答案）</button>':''}${p.answer?`<button data-ta="1">${p.ans?'收起答案':'看答案'}</button>`:''}</div>
+       <div class="dual"><div class="row center"><b>拼讀</b><button data-dd="r" data-dv="1" class="${cur.r===true?'on':''}">✓ 唸對</button><button data-dd="r" data-dv="0" class="${cur.r===false?'on':''}">✗ 唸錯</button></div>
+       <div class="row center"><b>中文</b><button data-dd="m" data-dv="1" class="${cur.m===true?'on':''}">✓ 中文對</button><button data-dd="m" data-dv="0" class="${cur.m===false?'on':''}">✗ 中文不會</button></div>
+       <p class="muted" style="margin:0;text-align:center">兩項都按了就換下一題。唸和中文分開記，老師才知道要補拼讀還是補意思。</p></div>
+       <div class="row center"><button data-r="u">上一題重來</button></div>`;return}
     if(p.type==='mark'){if(p.idx>=p.items.length){B.innerHTML=`<p class="mid" style="text-align:center">這一項完成：${val(p)} / ${p.items.length}</p><div class="row center"><button data-r="u">上一題重來</button></div>`;return}
       const x=p.items[p.idx];
       B.innerHTML=`<p class="muted" style="margin:0;text-align:center">${esc(p.hint)}　第 ${p.idx+1} / ${p.items.length} 題</p><div class="big en" style="text-align:center;padding:2vh 0">${p.show(x)}</div>
@@ -735,10 +906,14 @@ function runTest(st,cfg){
   };
   const resultText=()=>{const dt=new Date();const ds=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
     const miss=P.filter(p=>p.type==='mark').flatMap(p=>p.items.filter((x,k)=>p.res[k]===false).map(x=>p.word?p.word(x):x));
-    return `${ds}　${$('tName').value||'（未填姓名）'}　${cfg.title}\n${P.map(p=>`${p.label} ${val(p)??'-'}/${p.max}${fin(p)&&val(p)>=p.need?' 過':' 未過'}`).join('；')}${miss.length?`\n錯的：${miss.join(', ')}`:''}`};
+    const missR=P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].r));
+    const missM=P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].m));
+    const gt=groupText();
+    return `${ds}　${$('tName').value||'（未填姓名）'}　${cfg.title}\n${P.map(p=>`${p.label} ${val(p)??'-'}/${p.max}${fin(p)&&val(p)>=p.need?' 過':' 未過'}`).join('；')}${gt?`\n分開看：${gt}`:''}${miss.length?`\n錯的：${miss.join(', ')}`:''}${missR.length?`\n唸錯：${missR.join(', ')}`:''}${missM.length?`\n中文不會：${missM.join(', ')}`:''}`};
   $('tParts').onclick=e=>{const b=e.target.closest('[data-p]');if(b){part=b.dataset.p==='sum'?'sum':+b.dataset.p;show()}};
   $('tBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[part];
-    if(b.dataset.r){if(b.dataset.r==='u'){if(p.idx>0){p.idx--;p.res.length=p.idx}}else{p.res[p.idx]=b.dataset.r==='1';p.idx++}p.ans=false;show()}
+    if(b.dataset.dd){p.cur=p.cur||{};p.cur[b.dataset.dd]=b.dataset.dv==='1';if(p.cur.r!=null&&p.cur.m!=null){p.res[p.idx]=p.cur;p.cur=null;p.idx++;p.ans=false}show()}
+    else if(b.dataset.r){if(b.dataset.r==='u'){p.cur=null;if(p.idx>0){p.idx--;p.res.length=p.idx}}else{p.res[p.idx]=b.dataset.r==='1';p.idx++}p.ans=false;show()}
     else if(b.dataset.ta){p.ans=!p.ans;show()}
     else if(b.dataset.tsay){say(p.sayOf(p.items[p.idx]))}
     else if(b.id==='tdShow'){p.shown=!p.shown;show()}

@@ -16,7 +16,7 @@ const lettersTo=n=>[...new Set(LS.filter(L=>L.b===1&&L.n<=n).flatMap(L=>L.letter
 const b1Words=ls=>ls.flatMap(l=>B1W[l].map(([w])=>w));
 const REVIEW2=taughtTo(15);
 const ACTN={letters:'字母卡',cards:'圖卡',confuse:'易混字母',write:'寫字板',match:'連連看',hearL:'聽音找字母',hearP:'聽音找圖',flash:'快閃',blend:'拼讀板',ladder:'換一個字母',listen:'聽音選字',kspell:'c、k、ck',sents:'句子朗讀',sight:'高頻字',dict:'紙筆聽寫',spell:'聽音拼寫',transfer:'新字遷移',test1:'第 1 段過關',test2:'第 2 段過關'};
-const SCOPED=['cards','match','hearL','hearP','flash','write','listen','dict'];
+const SCOPED=['cards','match','hearL','hearP','flash','write','listen','dict','spell'];
 const IPA={a:'æ',e:'ɛ',i:'ɪ',o:'ɑ',u:'ʌ',b:'b',c:'k',d:'d',f:'f',g:'g',h:'h',j:'dʒ',k:'k',l:'l',m:'m',n:'n',p:'p',r:'r',s:'s',t:'t',v:'v',w:'w',x:'ks',y:'j',z:'z',ck:'k',ll:'l',ss:'s',ff:'f',zz:'z',qu:'kw'};
 const seg=w=>{const o=[];let i=0;w=w.toLowerCase();while(i<w.length){const two=w.slice(i,i+2);if(['ck','ll','ss','ff','zz','qu'].includes(two)){o.push(two);i+=2}else{o.push(w[i]);i++}}return o};
 
@@ -60,7 +60,7 @@ async function recToggle(l,btn,done){
 function playRec(l,def){AUD.replay=()=>playRec(l,def);const v=def?null:store.get(recKey(l),null),s=sfxOf(l);if(v){playSrc(v,null,1);return true}if(s){playSrc(s,null,1);return true}toast(`還沒有 ${l} 的錄音，請老師示範 /${SND[l]}/`);return false}
 
 /* ========== 狀態 ========== */
-let S={n:store.get('n',1),a:null,scope:'this'};
+let S={n:store.get('n',1),a:null,scope:'core'};
 const curL=()=>LS[S.n-1];
 function setLesson(n){S.n=n;S.a=LS[n-1].acts[0];store.set('n',n);render()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({n:S.n,a:S.a,scope:S.scope}))}
@@ -70,6 +70,7 @@ function curLetters(L){return allScope(L)?lettersTo(Math.min(L.n,8)):L.letters.s
 function curWords(L){
   if(L.b===1)return b1Words(curLetters(L));
   if(L.n===16)return REVIEW2;
+  if(S.scope==='core'&&hasCore(L))return coreOf(L);
   return allScope(L)?taughtTo(L.n):[...teach(L),...(L.sets||[]).flat().filter(w=>!teach(L).includes(w))];
 }
 
@@ -82,14 +83,19 @@ function render(){
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=L.b===1?'第 1 段：26 個字母的大小寫與常見發音':'第 2 段：短母音與 CVC';
   $('acts').innerHTML=actsHTML(L);
-  const canScope=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
+  const canScope0=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
+  const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));
   $('scope').classList.toggle('hide',!canScope);
-  $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.scope));
+  {const eff=S.scope==='core'&&!hasCore(L)?'this':S.scope;const sb=k=>$('scope').querySelector(`[data-sc="${k}"]`);
+   $('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sc===eff));
+   sb('core').classList.toggle('hide',!hasCore(L));sb('all').classList.toggle('hide',!canScope0&&L.n===9);
+   if(hasCore(L)){sb('core').textContent=`必教 ${coreOf(L).length} 字`;sb('this').textContent=`本堂全部 ${coreOf(L).length+extraOf(L).length} 字`}else{sb('this').textContent='本堂'}}
+  tierHTML(L);
   const F=L.b===1?FLOW1:FLOW2;
   $('notesBody').innerHTML=`<h4>目標</h4><ul><li>${esc(L.goal)}</li></ul><h4>怎麼教</h4><ul>${L.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>常見錯誤</h4><ul>${L.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  ${flowHTML(L.n===8||L.n===16?[['複習','45 分','快閃、連連看、聽音找圖'],['過關測驗','45 分','過關分頁，一對一和全班一起做']]:F)}`;
+  ${flowHTML(F,L)}`;
   const st=$('stage');st.innerHTML='';st.onclick=null;sndReset();
-  ({letters:actLetters,cards:actCards,confuse:actConfuse,write:actWrite,match:actMatch,hearL:actHearL,hearP:actHearP,flash:actFlash,blend:actBlend,ladder:actLadder,listen:actListen,kspell:actK,sents:actSents,sight:actSight,dict:actDict,spell:actSpell,transfer:actTransfer,test1:actTest1,test2:actTest2})[S.a](st,L);
+  ({quest:actQuest,letters:actLetters,cards:actCards,confuse:actConfuse,write:actWrite,match:actMatch,hearL:actHearL,hearP:actHearP,flash:actFlash,blend:actBlend,ladder:actLadder,listen:actListen,kspell:actK,sents:actSents,sight:actSight,dict:actDict,spell:actSpell,transfer:actTransfer,test1:actTest1,test2:actTest2})[S.a](st,L);
   snap();
 }
 document.addEventListener('click',e=>{

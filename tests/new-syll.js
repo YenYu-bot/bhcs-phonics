@@ -17,5 +17,6 @@ setTimeout(()=>{const d=w.document,q=s=>d.querySelector(s);
   // 切成唸音切法 → 接受
   const bt=BEATS[t];let p0=0;for(const p of bt.split('-').slice(0,-1)){p0+=p.length;q(`[data-g="${p0}"]`).click()}q('#syGo').click();
   if(!q('#syW [data-k]'))bad.push('not accepted '+t+' '+bt);if(bt.replace(/-/g,'|')!==DD.SPLIT[t]){spoken++;if(!q('#syFb').textContent.includes('聽音拍節'))bad.push('no explain '+t)}
-  q(`#syW [data-k="${DD.SYL3[t].s}"]`).click();if(!q('#syFb').textContent.includes(bt))bad.push('finish no beat '+t);seen++}
+  q(`#syW [data-k="${DD.SYL3[t].s}"]`).click();{const fb=q('#syFb').textContent.toLowerCase();if(!fb.includes(bt)&&!fb.includes(bt.replace(/-/g,'·')))bad.push('finish no beat '+t)}
+  if(/fa-mi-ly|fa·mi·ly|ba-na-na|ba·na·na/.test(q('#syFb').textContent))bad.push('open short vowel '+t);seen++}
  console.log('rounds',seen,'spoken-diff',spoken,'inside-checked',inside,'bad',bad.length,bad.slice(0,10));process.exit(0)},400);

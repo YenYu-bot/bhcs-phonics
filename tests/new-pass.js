@@ -16,6 +16,6 @@ setTimeout(()=>{
  for(const [f,a,b] of [['build/lessons-01-16.html',1,16],['build/lessons-17-40.html',17,40]]){const w=open(f,a);const d=w.document;
    for(let n=a;n<=b;n++){d.querySelector(`#lessons [data-n="${n}"]`).click();const t=d.getElementById('notesBody').textContent;if(!t.includes('合計 90 分鐘')||t.includes('不合'))bad.push('flow L'+n+' '+(t.match(/合計[^）]*/)||[''])[0])}
    if(a===17){d.querySelector('#lessons [data-n="32"]').click();const main=[...d.querySelectorAll('#acts > [data-a]')].length,more=[...d.querySelectorAll('#moreActs [data-a]')].length;
-     if(main>6||more<8)bad.push(`L32 main ${main} more ${more}`);if(!d.getElementById('moreActs').classList.contains('hide'))bad.push('more open by default');
+     if(main>5||more<8)bad.push(`L32 main ${main} more ${more}`);if(!d.getElementById('moreActs').classList.contains('hide'))bad.push('more open by default');
      d.getElementById('moreT').click();if(d.getElementById('moreActs').classList.contains('hide'))bad.push('more toggle');}}
  console.log('bad',bad.length,bad);process.exit(0)},500);

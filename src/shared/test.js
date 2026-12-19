@@ -5,14 +5,33 @@ function runTest(st,cfg){
   st.innerHTML=`<div class="row"><label for="tName">學生姓名</label><input id="tName" style="max-width:14em"><span class="spacer"></span><button id="tNew">換一份新題目</button></div>
   <div class="passbox"><b>過關標準</b>　${esc(cfg.title)}共 ${P.length} 項，<b>每一項都達到</b>才算過關：<ul>${P.map(p=>`<li>${esc(p.label)}：${p.max} 題答對 ${p.need} 題以上</li>`).join('')}</ul><span class="muted">${esc(cfg.passMsg)}。沒過的學生只重練沒過的項目再考，不卡全班進度。</span></div>
   <div class="acts" id="tParts">${P.map((p,k)=>`<button data-p="${k}">${esc(p.label)}（${p.max} 對 ${p.need}）</button>`).join('')}<button data-p="sum">結果</button></div><div id="tBody"></div>`;
-  const val=p=>p.type==='mark'?p.res.filter(Boolean).length:p.num;
-  const fin=p=>p.type==='mark'?p.res.length>=p.items.length:p.num!=null;
+  const val=p=>p.type==='mark'?p.res.filter(Boolean).length:p.type==='dual'?p.res.filter(r=>r&&r.r&&r.m).length:p.num;
+  const fin=p=>p.type==='mark'||p.type==='dual'?p.res.length>=p.items.length:p.num!=null;
+  /* 結果分開看：會拼讀、會拼寫、知道中文（老師才知道要補哪一種） */
+  const kindOf=p=>p.kind||(/中文/.test(p.label)&&p.type!=='dual'?'mean':/聽寫/.test(p.label)?'spell':/看字唸|新字遷移|拆音節/.test(p.label)?'read':'letter');
+  const KN={read:'會拼讀（看字唸出來）',spell:'會拼寫（聽音寫出來）',mean:'知道中文意思',letter:'字母與字母音'};
+  const groups=()=>{const g={};const add=(k,v,m,lab)=>{g[k]=g[k]||{v:0,m:0,parts:[],done:true};g[k].v+=v;g[k].m+=m;g[k].parts.push(lab)};
+    P.forEach(p=>{if(!fin(p)){const k=kindOf(p);g[k]=g[k]||{v:0,m:0,parts:[],done:true};g[k].done=false;if(p.type==='dual'){g.mean=g.mean||{v:0,m:0,parts:[],done:true};g.mean.done=false}return}
+      if(p.type==='dual'){add('read',p.res.filter(r=>r.r).length,p.max,p.label+'（唸）');add('mean',p.res.filter(r=>r.m).length,p.max,p.label+'（中文）')}
+      else add(kindOf(p),val(p),p.max,p.label)});return g};
+  const groupHTML=()=>{const g=groups();const ks=['read','spell','mean','letter'].filter(k=>g[k]);if(!ks.some(k=>k!=='letter'))return '';
+    return `<div class="kinds">${ks.map(k=>{const x=g[k];const pc=x.m?Math.round(x.v/x.m*100):0;return `<div class="kind"><b>${KN[k]}</b><span class="n">${x.done?`${x.v} / ${x.m}`:'還沒做完'}</span><span class="muted">${x.done?pc+'%　':''}${esc(x.parts.join('、'))}</span></div>`}).join('')}</div>`};
+  const groupText=()=>{const g=groups();return ['read','spell','mean'].filter(k=>g[k]&&g[k].done).map(k=>`${KN[k].replace(/（.*）/,'')} ${g[k].v}/${g[k].m}`).join('；')};
   const show=()=>{st.querySelectorAll('#tParts button').forEach(b=>b.classList.toggle('on',b.dataset.p===String(part)));const B=$('tBody');
     if(part==='sum'){const all=P.every(p=>fin(p)&&val(p)>=p.need);
       B.innerHTML=`<div class="res">${P.map(p=>`<div>${esc(p.label)}：${fin(p)?`${val(p)} / ${p.max}　<span class="${val(p)>=p.need?'pass':'fail'}">${val(p)>=p.need?'過':'未過'}</span>`:'<span class="muted">還沒做完</span>'}</div>`).join('')}
-      <p class="mid" style="margin:10px 0 0;font-size:calc(30px*var(--fs))">${P.every(fin)?(all?`<span class="pass">${esc(cfg.passMsg)}</span>`:'<span class="fail">還有項目沒過，只重練沒過的項目再考</span>'):''}</p></div>
+      ${groupHTML()}<p class="mid" style="margin:10px 0 0;font-size:calc(30px*var(--fs))">${P.every(fin)?(all?`<span class="pass">${esc(cfg.passMsg)}</span>`:'<span class="fail">還有項目沒過，只重練沒過的項目再考</span>'):''}</p></div>
       <div class="row" style="margin-top:10px"><button class="pri" id="tCopy">複製結果</button></div><textarea id="tTxt" class="hide" readonly></textarea>`;return}
     const p=P[part];
+    if(p.type==='dual'){if(p.idx>=p.items.length){const r=p.res.filter(x=>x.r).length,m=p.res.filter(x=>x.m).length;B.innerHTML=`<p class="mid" style="text-align:center">這一項完成：唸對 ${r}、中文對 ${m}、兩個都對 ${val(p)} / ${p.items.length}</p><div class="row center"><button data-r="u">上一題重來</button></div>`;return}
+      const x=p.items[p.idx];const cur=p.cur||{};
+      B.innerHTML=`<p class="muted" style="margin:0;text-align:center">${esc(p.hint)}　第 ${p.idx+1} / ${p.items.length} 題</p><div class="big en" style="text-align:center;padding:2vh 0">${p.show(x)}</div>
+       <div class="mid" style="text-align:center;min-height:1.3em;font-size:calc(28px*var(--fs))">${p.ans&&p.answer?p.answer(x):''}</div>
+       <div class="row center">${p.sayOf?'<button data-tsay="1">唸（對答案）</button>':''}${p.answer?`<button data-ta="1">${p.ans?'收起答案':'看答案'}</button>`:''}</div>
+       <div class="dual"><div class="row center"><b>拼讀</b><button data-dd="r" data-dv="1" class="${cur.r===true?'on':''}">✓ 唸對</button><button data-dd="r" data-dv="0" class="${cur.r===false?'on':''}">✗ 唸錯</button></div>
+       <div class="row center"><b>中文</b><button data-dd="m" data-dv="1" class="${cur.m===true?'on':''}">✓ 中文對</button><button data-dd="m" data-dv="0" class="${cur.m===false?'on':''}">✗ 中文不會</button></div>
+       <p class="muted" style="margin:0;text-align:center">兩項都按了就換下一題。唸和中文分開記，老師才知道要補拼讀還是補意思。</p></div>
+       <div class="row center"><button data-r="u">上一題重來</button></div>`;return}
     if(p.type==='mark'){if(p.idx>=p.items.length){B.innerHTML=`<p class="mid" style="text-align:center">這一項完成：${val(p)} / ${p.items.length}</p><div class="row center"><button data-r="u">上一題重來</button></div>`;return}
       const x=p.items[p.idx];
       B.innerHTML=`<p class="muted" style="margin:0;text-align:center">${esc(p.hint)}　第 ${p.idx+1} / ${p.items.length} 題</p><div class="big en" style="text-align:center;padding:2vh 0">${p.show(x)}</div>
@@ -25,10 +44,14 @@ function runTest(st,cfg){
   };
   const resultText=()=>{const dt=new Date();const ds=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
     const miss=P.filter(p=>p.type==='mark').flatMap(p=>p.items.filter((x,k)=>p.res[k]===false).map(x=>p.word?p.word(x):x));
-    return `${ds}　${$('tName').value||'（未填姓名）'}　${cfg.title}\n${P.map(p=>`${p.label} ${val(p)??'-'}/${p.max}${fin(p)&&val(p)>=p.need?' 過':' 未過'}`).join('；')}${miss.length?`\n錯的：${miss.join(', ')}`:''}`};
+    const missR=P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].r));
+    const missM=P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].m));
+    const gt=groupText();
+    return `${ds}　${$('tName').value||'（未填姓名）'}　${cfg.title}\n${P.map(p=>`${p.label} ${val(p)??'-'}/${p.max}${fin(p)&&val(p)>=p.need?' 過':' 未過'}`).join('；')}${gt?`\n分開看：${gt}`:''}${miss.length?`\n錯的：${miss.join(', ')}`:''}${missR.length?`\n唸錯：${missR.join(', ')}`:''}${missM.length?`\n中文不會：${missM.join(', ')}`:''}`};
   $('tParts').onclick=e=>{const b=e.target.closest('[data-p]');if(b){part=b.dataset.p==='sum'?'sum':+b.dataset.p;show()}};
   $('tBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[part];
-    if(b.dataset.r){if(b.dataset.r==='u'){if(p.idx>0){p.idx--;p.res.length=p.idx}}else{p.res[p.idx]=b.dataset.r==='1';p.idx++}p.ans=false;show()}
+    if(b.dataset.dd){p.cur=p.cur||{};p.cur[b.dataset.dd]=b.dataset.dv==='1';if(p.cur.r!=null&&p.cur.m!=null){p.res[p.idx]=p.cur;p.cur=null;p.idx++;p.ans=false}show()}
+    else if(b.dataset.r){if(b.dataset.r==='u'){p.cur=null;if(p.idx>0){p.idx--;p.res.length=p.idx}}else{p.res[p.idx]=b.dataset.r==='1';p.idx++}p.ans=false;show()}
     else if(b.dataset.ta){p.ans=!p.ans;show()}
     else if(b.dataset.tsay){say(p.sayOf(p.items[p.idx]))}
     else if(b.id==='tdShow'){p.shown=!p.shown;show()}

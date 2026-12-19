@@ -35,8 +35,8 @@ wr('shared/pictures.js',
    'const XPIC=' + json.dumps(ns['XPIC'], ensure_ascii=False) + ';\n'
    'const XSVG=' + json.dumps(ns['XSVG'], ensure_ascii=False) + ';\n')
 
-# ---------- shared/beats.js（聽音拍節＝VocabMaster 的唸音切法，由 tools/beats.mjs 產生） ----------
-wr('shared/beats.js', '/* 聽音拍節（唸音切法），和 VocabMaster 相同。由 tools/beats.mjs 產生。 */\nconst BEATS=' + rd('shared', 'beats.json').strip() + ';\n')
+# ---------- shared/beats.js（每個字的拍子切法，由 tools/beats.mjs 產生） ----------
+wr('shared/beats.js', '/* 聽音拍節的切法（照字典：短母音的閉音節不借子音）。由 tools/beats.mjs 產生。 */\nconst BEATS=' + rd('shared', 'beats.json').strip() + ';\n')
 
 # ---------- shared/lessons.js（40 堂清單） ----------
 node = r"""
@@ -57,25 +57,25 @@ wr('shared/style.css', rd('shared', 'style.css'))
 import re
 SFX_KEYS = {
     'lessons-01-16': 'a b c d e f g h i j l m n o p qu r s t u v w x y z'.split(),
-    'lessons-17-40': ('ai ar aw b c ch d ee f g i igh j k l m n ng nk oa oi oo oo-book or ow p r s sh t th '
-                      'th-voiced u u-e ur w z').split(),
+    'lessons-17-40': ('a ai ar aw b c ch d e ee f g h i igh j k l m n ng nk o oa oi oo oo-book or ow p qu r s sh t th '
+                      'th-voiced u u-e ur v w x y z').split(),
 }
 SFX_RE = re.compile(r'/\*SFX-BEGIN\*/\nconst SFXD=(\{.*?\});\n', re.S)
 
 def load_sfx(out):
+    """沿用 js/ 裡已嵌好的聲音；--audio 只補還沒有的聲音（已有的不換掉）"""
     keys = SFX_KEYS[out]
-    if '--audio' in sys.argv:
-        import base64
-        d = sys.argv[sys.argv.index('--audio') + 1]
-        return {k: 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(d, k + '.mp3'), 'rb').read()).decode() for k in keys}
     old = os.path.join(R, 'js', out + '.js')
     m = SFX_RE.search(open(old, encoding='utf8').read()) if os.path.exists(old) else None
-    if not m:
-        sys.exit(f'js/{out}.js 裡找不到聲音，請用 --audio 指定 Phonicademy 音檔包的 phonemes 資料夾')
-    d = json.loads(m.group(1))
+    d = json.loads(m.group(1)) if m else {}
     missing = [k for k in keys if k not in d]
     if missing:
-        sys.exit(f'js/{out}.js 少了聲音 {missing}，請用 --audio 重新放入')
+        if '--audio' not in sys.argv:
+            sys.exit(f'js/{out}.js 少了聲音 {missing}，請用 --audio 指定 Phonicademy 音檔包的 phonemes 資料夾')
+        import base64
+        a = sys.argv[sys.argv.index('--audio') + 1]
+        for k in missing:
+            d[k] = 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(a, k + '.mp3'), 'rb').read()).decode()
     return {k: d[k] for k in keys}
 
 def sfx_block(out):
@@ -109,11 +109,11 @@ def head(title, desc):
 PAGES = [
     dict(out='lessons-01-16', title='百宏自然拼讀 第 1～16 堂', desc='第 1～2 段：字母大小寫與字母音、短母音與 CVC。',
          body=rd('p12', 'body.html'),
-         js=[('p12', 'data.js'), 'APPLY', ('p12', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), 'SVG', ('p12', 'app2.js'), ('p12', 'app3.js'), ('shared', 'test.js'), ('p12', 'app4.js'), ('p12', 'app5.js'),
+         js=[('p12', 'data.js'), 'APPLY', ('p12', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), ('shared', 'quest.js'), 'SVG', ('p12', 'app2.js'), ('p12', 'app3.js'), ('shared', 'test.js'), ('p12', 'app4.js'), ('p12', 'app5.js'),
              ('shared', 'tools.js'), ('p12', 'boot.js')]),
     dict(out='lessons-17-40', title='百宏自然拼讀 第 17～40 堂', desc='第 3～5 段：長母音、子音組合、字尾、拆音節與總複習。',
          body=rd('p35', 'body.html'),
-         js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), 'SVG', ('shared', 'test.js')] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
+         js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), ('shared', 'quest.js'), 'SVG', ('shared', 'test.js')] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
             [('shared', 'tools.js'), ('p35', 'boot.js')]),
 ]
 SCRIPTS = ['shared/pictures.js', 'shared/beats.js', 'shared/lessons.js']
@@ -144,7 +144,7 @@ PASS = [
 pass_rows = ''.join(f'<tr><th scope="row">{html.escape(t_)}<small>第 {n} 堂</small></th><td>{"；".join(f"{html.escape(l)} {m} 題對 {k} 題" for l, m, k in parts)}</td></tr>' for b, n, t_, parts in PASS)
 PASS_HTML = f'''<section class="bk" id="pass"><h2>過關標準<small>每段最後一堂考</small></h2>
 <table class="passt"><tbody>{pass_rows}</tbody></table>
-<p class="muted">每一項都達到才算過關。沒過的學生只重練沒過的項目再考，不卡全班進度。</p></section>
+<p class="muted">每一項都達到才算過關。沒過的學生只重練沒過的項目再考，不卡全班進度。過關結果會分開列「會拼讀」「會拼寫」「知道中文意思」，期末的「看字唸並說中文」唸和中文分開按，兩個都對才算一題。</p></section>
 '''
 
 # ---------- 首頁 ----------

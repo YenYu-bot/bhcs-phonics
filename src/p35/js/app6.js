@@ -52,8 +52,8 @@ function actSort(st,L){
 }
 
 /* ========== 拆音節：先聽音拍節，再拼字切塊，最後找重音 ==========
-   聽音拍節＝唸音切法（和 VocabMaster 一樣，ba-na-na）；拼字切塊＝拼讀規則的切法（ba|nan|a）。
-   兩種切法拍數一樣、切點可能不同，拼字切塊時切成唸音切法也算對，只說明兩者的差別。 */
+   聽音拍節＝聽、拍手數拍；拼字切塊＝照拼讀規則在字母中間切。切點照字典：短母音的閉音節把後面的子音留下（fam|i|ly、ba|nan|a）。
+   BEATS 是每個字的拍子切法（tools/beats.mjs 產生）；和拼字切塊不同時，切成拍子切法也算對，只說明差別。 */
 function syllPool(L){let p=curWords(L).filter(w=>SYL3[w]);if(p.length<6)p=taughtTo(L.n).filter(w=>SYL3[w]);return p}
 const beatOf=w=>(typeof BEATS==='object'&&BEATS[w])||sp(w).replace(/\|/g,'-');
 const cutsOf=parts=>{const a=new Set();let k=0;parts.slice(0,-1).forEach(p=>{k+=p.length;a.add(k)});return a};
@@ -69,8 +69,8 @@ function actSyll(st,L){
   <div class="beats row center hide" id="syBeats">${[1,2,3,4].map(n=>`<button data-b="${n}" class="en">${n} 拍</button>`).join('')}</div>
   <div class="sylw en" id="syW"></div><div class="row center"><button class="pri hide" id="syGo">切好了</button></div>
   <div id="syFb" class="mid" style="text-align:center;min-height:1.3em"></div>
-  <details class="muted"><summary>兩種切法有什麼不同</summary><p style="margin:4px 0">聽音拍節：照耳朵聽到的拍子切，和 VocabMaster 字卡上的「唸音切法」一樣，例如 ba-na-na、ca-mel。一拍是一個母音的「聲音」，不是一個母音字母：rain 有 a、i 兩個母音字母，只拍一拍。</p>
-  <p style="margin:4px 0">拼字切塊：照拼讀規則切，用來決定母音唸長還是短，例如 ba|nan|a、cam|el。先找母音，兩個子音中間切（VC|CV）；一個子音先切在它前面（V|CV），唸起來不像字就翻回（VC|V）；子音 + le 三個字母一起；二合字母、母音組合不拆開。兩種切法拍數一樣，切點不同時兩種都不算錯。</p></details>`;
+  <details class="muted"><summary>聽音拍節和拼字切塊</summary><p style="margin:4px 0">聽音拍節：先聽，跟著拍手數拍。一拍是一個母音的「聲音」，不是一個母音字母：rain 有 a、i 兩個母音字母，只拍一拍；banana 拍三拍。</p>
+  <p style="margin:4px 0">拼字切塊：照拼讀規則在字母中間切，用來判斷母音唸長還是短。先找母音，兩個子音中間切（VC|CV）；一個子音先切在它前面（V|CV），唸起來不像字就翻回（VC|V）；子音 + le 三個字母一起；二合字母、母音組合不拆開。短母音的那一節要把後面的子音留下來關住：fam|i|ly、cab|in、ba|nan|a，不是 fa|mi|ly。這和劍橋、韋氏字典的斷字一樣。</p></details>`;
   const ans=()=>cutsOf(sp(cur).split('|'));
   const beat=()=>beatOf(cur);
   const nBeat=()=>SYL3[cur].p.length;
@@ -86,7 +86,7 @@ function actSyll(st,L){
   const toCut=()=>{setStep(1);$('syHint').textContent=`第二步・拼字切塊：照拼讀規則，點字母中間的空隙切成 ${nBeat()} 塊，再按「切好了」。`;paint()};
   const toStress=()=>{setStep(2);$('syHint').textContent='第三步：哪一節唸得最重、最長？點那一節。';paint()};
   const finish=()=>{setStep(3);st.querySelectorAll('#sySteps li').forEach(li=>li.classList.add('done'));tot++;if(first)ok++;$('syOk').textContent=ok;$('syTot').textContent=tot;paint();
-    $('syFb').innerHTML=`<div>拼字切塊 <span class="en">${esc(spDot(cur))}</span>　｜　聽音拍節 <span class="en">${esc(beat())}</span>（${nBeat()} 拍）</div>${WIPA[cur]?`<span class="muted en">/${esc(WIPA[cur])}/</span>　`:''}<span class="zh">${esc(ZH[cur]||'')}</span><div class="muted" style="font-size:.7em">每一節下面是它的音節類型；聽音拍節和 VocabMaster 的唸音切法相同</div>`;$('syHint').textContent='完成！按「下一題」繼續。'};
+    $('syFb').innerHTML=`<div>${beat().toLowerCase()===sp(cur).toLowerCase().replace(/\|/g,'-')?`<span class="en">${esc(spDot(cur))}</span>（${nBeat()} 拍）`:`拼字切塊 <span class="en">${esc(spDot(cur))}</span>　｜　聽音拍節 <span class="en">${esc(beat())}</span>（${nBeat()} 拍）`}</div>${WIPA[cur]?`<span class="muted en">/${esc(WIPA[cur])}/</span>　`:''}<span class="zh">${esc(ZH[cur]||'')}</span><div class="muted" style="font-size:.7em">每一節下面是它的音節類型</div>`;$('syHint').textContent='完成！按「下一題」繼續。'};
   /* 切錯時說出哪裡錯 */
   const why=()=>{const a=ans(),U=unitEdges(cur);badG=new Set();
     const inside=U.ok?[...cuts].filter(c=>!U.e.has(c)):[];

@@ -16,7 +16,7 @@ function actTest4(st,L){const ws=reviewWords(L);blockTest(st,'第 4 段過關','
 function actTest5(st,L){
   const long=longW(taughtTo(37).filter(w=>LESSON[w]>=32));
   runTest(st,{title:'期末過關',passMsg:'三項都過，完成 40 堂自然拼讀',parts:[
-   {label:'看字唸並說中文',type:'mark',max:50,need:45,hint:'唸對而且說出中文意思才打勾',gen:()=>shuf(ALLW).slice(0,50),show:w=>esc(w),answer:w=>esc(ZH[w]||''),sayOf:w=>w},
+   {label:'看字唸並說中文',type:'dual',max:50,need:45,hint:'先看學生唸對沒有，再看中文意思對不對；兩個都對的題數要 45 題以上',gen:()=>shuf(ALLW).slice(0,50),show:w=>esc(w),answer:w=>esc(ZH[w]||''),sayOf:w=>w},
    {label:'長字聽寫',type:'dict',max:30,need:24,hint:'前 20 個是教過的長字，後 10 個是沒教過的雙音節字。先拍手數拍（聽音拍節），再一節一節寫。逐題按「唸」，寫完後公布答案，再填答對個數。',gen:()=>[...shuf(long.filter(w=>!HOMO[w])).slice(0,20),...shuf(UNL).slice(0,10)]},
    sylPart([...long,...UNL],10,8)]});
 }

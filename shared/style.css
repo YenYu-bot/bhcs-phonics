@@ -228,3 +228,4 @@ body.self .notes,body.self .teach,body.self .tools,body.self #sndTip,body.self .
 .wc{min-width:0}.wc .w{overflow-wrap:anywhere}
 .bigcard .wc .w{font-size:min(calc(72px*var(--fs)),12vw)}
 .asp{margin-top:2px}
+a.btnlike{color:inherit;text-decoration:none}

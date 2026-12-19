@@ -187,11 +187,30 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 </style>
 </head>
 <body>
-<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用，<b>每堂 90 分鐘</b>，共 40 堂。點一堂課就會打開那一堂；每堂的 90 分鐘流程在頁面「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂），標準見下方<a href="#pass">過關標準</a>。每堂下面的「ASP」是對應 American School Phonics 的課次（A、B 是 Book A、Book B，U 是 Unit，L 是 Lesson），寫「書上沒有」的是百宏自編。</p></div></header>
+<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用，<b>每堂 90 分鐘</b>，共 40 堂。點一堂課就會打開那一堂；每堂的 90 分鐘流程在頁面「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂），標準見下方<a href="#pass">過關標準</a>。每堂下面的「ASP」是對應 American School Phonics 的課次（A、B 是 Book A、Book B，U 是 Unit，L 是 Lesson），寫「書上沒有」的是百宏自編。老師存的過關結果在<a href="records.html">過關紀錄</a>頁。</p></div></header>
 ''' + MODE_HTML + cards + PASS_HTML + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
 <footer class="muted credit">Phonics sounds: Phonicademy (phonicademy.com)</footer></div>
 </body>
 </html>
 '''
 wr('index.html', home)
+
+# ---------- 老師端過關紀錄頁 ----------
+import re as _re
+REC_CSS = '''<style>
+.bk h2 small{font-size:14px;font-weight:400;color:var(--soft);margin-left:10px}
+.tscroll{overflow-x:auto}
+table.rect{border-collapse:collapse;width:100%;font-size:15px}
+table.rect th,table.rect td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+table.rect thead th{font-size:14px;color:var(--soft);white-space:nowrap}
+table.rect td small,table.rect td>span+small{display:block;font-size:12px;color:var(--soft)}
+table.rect td.need{max-width:22em;font-size:14px}
+button.lnk{background:none;padding:0;min-height:0;text-decoration:underline;color:inherit}
+button.del{min-height:32px;padding:4px 10px;font-size:14px}
+a.btnlike{color:inherit;text-decoration:none}
+select{min-height:40px;padding:4px 8px;border-radius:10px}
+</style>'''
+rec = (head('過關紀錄 · 百宏自然拼讀', '老師端的過關紀錄：只存在這台電腦，可匯出、匯入。') + _re.search(r'<style>[\s\S]*?</style>', home).group(0) + REC_CSS
+       + '\n</head>\n<body>\n' + rd('shared', 'records.html') + '<script>\n' + rd('shared', 'records.js') + '</script>\n</body>\n</html>\n')
+wr('records.html', rec)
 print('ok', len(ALL40), '堂')

@@ -56,3 +56,9 @@ Phonics sounds: Phonicademy (phonicademy.com)
 本專案不放獨立的音檔或聲音檔案。
 
 老師在頁面上錄的聲音只存在那台電腦的瀏覽器裡，會優先於預設聲音播放。
+
+## 老師端過關紀錄
+
+- 過關測驗的「結果」可以按「存進過關紀錄」，資料只存在這台電腦的瀏覽器（localStorage 的 `bhp-passlog`），學生端不存進度。
+- `records.html`（由 `src/shared/records.html`、`records.js` 產生）列出每位學生最新一次和全部紀錄，可匯出 Excel 表（CSV）、匯出／匯入備份檔（JSON）換電腦用。
+- `src/shared/skyline.json`：每堂對應 Skyline American School Phonics 的課次，首頁和每堂標題下會顯示。

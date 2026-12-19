@@ -898,10 +898,13 @@ function actTransfer(st,L){
   $('tfReset').onclick=()=>{st.innerHTML='';actTransfer(st,L)};
 }
 /* ========== 過關測驗（兩頁共用） ========== */
+/* 老師端過關紀錄：只存在這台電腦的瀏覽器（localStorage bhp-passlog），紀錄頁 records.html 可匯出、匯入 */
+const passLog=()=>{const v=gstore.get('passlog',[]);return Array.isArray(v)?v:[]};
+const passLogSet=L=>gstore.set('passlog',L);
 function runTest(st,cfg){
   const P=cfg.parts.map(p=>({...p,items:p.gen(),res:[],idx:0,num:null,shown:false,ans:false}));
-  let part=0;
-  st.innerHTML=`<div class="row"><label for="tName">學生姓名</label><input id="tName" style="max-width:14em"><span class="spacer"></span><button id="tNew">換一份新題目</button></div>
+  let part=0,saved=null;
+  st.innerHTML=`<div class="row"><label for="tName">學生姓名</label><input id="tName" list="tNames" autocomplete="off" style="max-width:14em"><datalist id="tNames">${[...new Set(passLog().map(r=>r.name))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><span class="spacer"></span><button id="tNew">換一份新題目</button></div>
   <div class="passbox"><b>過關標準</b>　${esc(cfg.title)}共 ${P.length} 項，<b>每一項都達到</b>才算過關：<ul>${P.map(p=>`<li>${esc(p.label)}：${p.max} 題答對 ${p.need} 題以上</li>`).join('')}</ul><span class="muted">${esc(cfg.passMsg)}。沒過的學生只重練沒過的項目再考，不卡全班進度。</span></div>
   <div class="acts" id="tParts">${P.map((p,k)=>`<button data-p="${k}">${esc(p.label)}（${p.max} 對 ${p.need}）</button>`).join('')}<button data-p="sum">結果</button></div><div id="tBody"></div>`;
   const val=p=>p.type==='mark'?p.res.filter(Boolean).length:p.type==='dual'?p.res.filter(r=>r&&r.r&&r.m).length:p.num;
@@ -920,7 +923,7 @@ function runTest(st,cfg){
     if(part==='sum'){const all=P.every(p=>fin(p)&&val(p)>=p.need);
       B.innerHTML=`<div class="res">${P.map(p=>`<div>${esc(p.label)}：${fin(p)?`${val(p)} / ${p.max}　<span class="${val(p)>=p.need?'pass':'fail'}">${val(p)>=p.need?'過':'未過'}</span>`:'<span class="muted">還沒做完</span>'}</div>`).join('')}
       ${groupHTML()}<p class="mid" style="margin:10px 0 0;font-size:calc(30px*var(--fs))">${P.every(fin)?(all?`<span class="pass">${esc(cfg.passMsg)}</span>`:'<span class="fail">還有項目沒過，只重練沒過的項目再考</span>'):''}</p></div>
-      <div class="row" style="margin-top:10px"><button class="pri" id="tCopy">複製結果</button></div><textarea id="tTxt" class="hide" readonly></textarea>`;return}
+      <div class="row" style="margin-top:10px"><button class="pri" id="tSave">${saved?'更新過關紀錄':'存進過關紀錄'}</button><button id="tCopy">複製結果</button><a class="btnlike" href="records.html" target="_blank" rel="noopener">看全部過關紀錄</a></div><p class="muted" style="margin:6px 0 0">過關紀錄只存在這台電腦的瀏覽器；換電腦用紀錄頁的「匯出備份檔」「匯入備份檔」。</p><textarea id="tTxt" class="hide" readonly></textarea>`;return}
     const p=P[part];
     if(p.type==='dual'){if(p.idx>=p.items.length){const r=p.res.filter(x=>x.r).length,m=p.res.filter(x=>x.m).length;B.innerHTML=`<p class="mid" style="text-align:center">這一項完成：唸對 ${r}、中文對 ${m}、兩個都對 ${val(p)} / ${p.items.length}</p><div class="row center"><button data-r="u">上一題重來</button></div>`;return}
       const x=p.items[p.idx];const cur=p.cur||{};
@@ -947,6 +950,16 @@ function runTest(st,cfg){
     const missM=P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].m));
     const gt=groupText();
     return `${ds}　${$('tName').value||'（未填姓名）'}　${cfg.title}\n${P.map(p=>`${p.label} ${val(p)??'-'}/${p.max}${fin(p)&&val(p)>=p.need?' 過':' 未過'}`).join('；')}${gt?`\n分開看：${gt}`:''}${miss.length?`\n錯的：${miss.join(', ')}`:''}${missR.length?`\n唸錯：${missR.join(', ')}`:''}${missM.length?`\n中文不會：${missM.join(', ')}`:''}`};
+  const record=()=>{const g=groups();const dt=new Date();const two=x=>String(x).padStart(2,'0');
+    const gv=k=>g[k]&&g[k].done?[g[k].v,g[k].m]:null;
+    return {id:saved||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),d:`${dt.getFullYear()}-${two(dt.getMonth()+1)}-${two(dt.getDate())}`,t:Date.now(),
+     name:$('tName').value.trim(),n:(typeof S!=='undefined'&&S.n)||0,title:cfg.title,
+     parts:P.map(p=>({l:p.label,v:fin(p)?val(p):null,m:p.max,need:p.need})),
+     g:{read:gv('read'),spell:gv('spell'),mean:gv('mean'),letter:gv('letter')},
+     done:P.every(fin),pass:P.every(p=>fin(p)&&val(p)>=p.need),
+     miss:P.filter(p=>p.type==='mark').flatMap(p=>p.items.filter((x,k)=>p.res[k]===false).map(x=>p.word?p.word(x):x)).map(String),
+     missR:P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].r)).map(String),
+     missM:P.filter(p=>p.type==='dual').flatMap(p=>p.items.filter((x,k)=>p.res[k]&&!p.res[k].m)).map(String)}};
   $('tParts').onclick=e=>{const b=e.target.closest('[data-p]');if(b){part=b.dataset.p==='sum'?'sum':+b.dataset.p;show()}};
   $('tBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=P[part];
     if(b.dataset.dd){p.cur=p.cur||{};p.cur[b.dataset.dd]=b.dataset.dv==='1';if(p.cur.r!=null&&p.cur.m!=null){p.res[p.idx]=p.cur;p.cur=null;p.idx++;p.ans=false}show()}
@@ -954,6 +967,8 @@ function runTest(st,cfg){
     else if(b.dataset.ta){p.ans=!p.ans;show()}
     else if(b.dataset.tsay){say(p.sayOf(p.items[p.idx]))}
     else if(b.id==='tdShow'){p.shown=!p.shown;show()}
+    else if(b.id==='tSave'){const nm=$('tName').value.trim();if(!nm){toast('請先在上面填學生姓名');$('tName').focus();return}
+      const r=record();const L=passLog().filter(x=>x.id!==r.id);L.push(r);if(passLogSet(L)){saved=r.id;show();toast(`已存：${nm}　${cfg.title}${r.done?(r.pass?'　過關':'　未過'):'　（還沒做完）'}`)}else toast('存不進去：這台電腦的瀏覽器不讓網頁存資料')}
     else if(b.id==='tCopy'){const txt=resultText();const ta=$('tTxt');ta.value=txt;
       if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>toast('已複製，可以貼進紀錄表')).catch(()=>{ta.classList.remove('hide');ta.select();toast('無法自動複製，請手動複製下方文字')})}else{ta.classList.remove('hide');ta.select()}}};
   $('tBody').oninput=e=>{if(e.target.id==='tdN'){const p=P[part],v=e.target.value;p.num=v===''?null:Math.max(0,Math.min(p.max,+v))}};

@@ -1,0 +1,8 @@
+<header><div class="home-top"><h1>過關紀錄</h1><p class="muted">老師在過關測驗的「結果」按「存進過關紀錄」，就會記在這裡。紀錄<b>只存在這台電腦的瀏覽器</b>，學生端不存進度。換電腦時，這台按「匯出備份檔」，到另一台按「匯入備份檔」。清除瀏覽器資料會一起清掉，建議定期匯出備份。<a href="index.html">回首頁</a></p></div></header>
+<section class="bk"><div class="row"><button id="xCsv" class="pri">匯出 Excel 表</button><button id="xJson">匯出備份檔</button><label class="btnlike" for="xFile">匯入備份檔</label><input type="file" id="xFile" accept=".json,application/json" class="vh"><span class="spacer"></span><button id="xClear">全部清除</button></div><p class="muted" id="count"></p></section>
+<section class="bk hide" id="empty"><p>這台電腦還沒有過關紀錄。到第 8、16、24、32、40 堂的過關測驗，做完在「結果」填學生姓名，按「存進過關紀錄」。</p></section>
+<div id="main" class="hide">
+<section class="bk"><h2>每位學生最新一次<small>點名字看這位學生的全部紀錄</small></h2><div class="tscroll"><table class="rect" id="over"></table></div></section>
+<section class="bk"><h2>全部紀錄</h2><div class="row"><label for="fName">學生</label><select id="fName"></select><label for="fN">過關</label><select id="fN"></select></div><div class="tscroll"><table class="rect" id="det"></table></div></section>
+</div>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>

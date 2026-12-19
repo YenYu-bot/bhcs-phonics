@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>過關紀錄 · 百宏自然拼讀</title>
+<meta name="description" content="老師端的過關紀錄：只存在這台電腦，可匯出、匯入。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css?v=89c81442">
+<style>
+.home-top{max-width:1240px;margin:auto;padding:22px 16px 8px}
+.home-top h1{margin:0 0 4px}
+.bk{max-width:1240px;margin:18px auto;padding:0 16px}
+.bk h2{margin:0 0 10px;font-size:24px}.bk h2 small{font-size:15px;font-weight:700;opacity:.7;margin-inline-start:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lc{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;background:var(--card,#fff);color:inherit;text-decoration:none;border:2px solid rgba(0,0,0,.08);box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.lc b{font-size:28px;line-height:1}.lc span{font-size:15px;line-height:1.3}
+.lc:hover,.lc:focus-visible{border-color:currentColor}
+.lc.test{background:#fff4cc;color:#16224f}
+.lc .asp{font-size:12px;line-height:1.3;color:var(--soft,#5b6588)}.lc.test .asp{color:#5b6588}
+.modepick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.modepick button{display:flex;flex-direction:column;gap:6px;text-align:start;padding:16px 18px;border:3px solid var(--line);border-radius:18px;background:var(--panel);font-weight:400}
+.modepick button b{font-size:24px}
+.modepick button.on{border-color:var(--con);background:var(--bg);color:var(--ink);box-shadow:0 0 0 3px var(--con) inset}
+.passt{border-collapse:collapse;width:100%;background:var(--panel);border-radius:14px;overflow:hidden}
+.passt th,.passt td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.passt th small{display:block;font-weight:400;color:var(--soft)}
+</style><style>
+.bk h2 small{font-size:14px;font-weight:400;color:var(--soft);margin-left:10px}
+.tscroll{overflow-x:auto}
+table.rect{border-collapse:collapse;width:100%;font-size:15px}
+table.rect th,table.rect td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+table.rect thead th{font-size:14px;color:var(--soft);white-space:nowrap}
+table.rect td small,table.rect td>span+small{display:block;font-size:12px;color:var(--soft)}
+table.rect td.need{max-width:22em;font-size:14px}
+button.lnk{background:none;padding:0;min-height:0;text-decoration:underline;color:inherit}
+button.del{min-height:32px;padding:4px 10px;font-size:14px}
+a.btnlike{color:inherit;text-decoration:none}
+select{min-height:40px;padding:4px 8px;border-radius:10px}
+</style>
+</head>
+<body>
+<header><div class="home-top"><h1>過關紀錄</h1><p class="muted">老師在過關測驗的「結果」按「存進過關紀錄」，就會記在這裡。紀錄<b>只存在這台電腦的瀏覽器</b>，學生端不存進度。換電腦時，這台按「匯出備份檔」，到另一台按「匯入備份檔」。清除瀏覽器資料會一起清掉，建議定期匯出備份。<a href="index.html">回首頁</a></p></div></header>
+<section class="bk"><div class="row"><button id="xCsv" class="pri">匯出 Excel 表</button><button id="xJson">匯出備份檔</button><label class="btnlike" for="xFile">匯入備份檔</label><input type="file" id="xFile" accept=".json,application/json" class="vh"><span class="spacer"></span><button id="xClear">全部清除</button></div><p class="muted" id="count"></p></section>
+<section class="bk hide" id="empty"><p>這台電腦還沒有過關紀錄。到第 8、16、24、32、40 堂的過關測驗，做完在「結果」填學生姓名，按「存進過關紀錄」。</p></section>
+<div id="main" class="hide">
+<section class="bk"><h2>每位學生最新一次<small>點名字看這位學生的全部紀錄</small></h2><div class="tscroll"><table class="rect" id="over"></table></div></section>
+<section class="bk"><h2>全部紀錄</h2><div class="row"><label for="fName">學生</label><select id="fName"></select><label for="fN">過關</label><select id="fN"></select></div><div class="tscroll"><table class="rect" id="det"></table></div></section>
+</div>
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+<script>
+/* 老師端過關紀錄頁：資料只存在這台電腦的瀏覽器（localStorage bhp-passlog），可匯出 Excel 表、匯出／匯入備份檔 */
+(function(){
+const K='bhp-passlog',TESTS=[8,16,24,32,40];
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(K));return Array.isArray(v)?v:[]}catch(e){return []}};
+const store=L=>{try{localStorage.setItem(K,JSON.stringify(L));return true}catch(e){return false}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let tT;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('hide'),3500)};
+const g=x=>x&&x[1]?`${x[0]}/${x[1]}`:'';
+const res=r=>r.done?(r.pass?'過關':'未過'):'沒做完';
+const today=()=>{const d=new Date(),t=x=>String(x).padStart(2,'0');return `${d.getFullYear()}${t(d.getMonth()+1)}${t(d.getDate())}`};
+let fName='',fN='';
+function render(){
+  const L=load().sort((a,b)=>(b.t||0)-(a.t||0));
+  const names=[...new Set(L.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  if(fName&&!names.includes(fName))fName='';
+  $('fName').innerHTML='<option value="">全部學生</option>'+names.map(n=>`<option${n===fName?' selected':''}>${esc(n)}</option>`).join('');
+  $('fN').innerHTML='<option value="">全部過關</option>'+TESTS.map(n=>`<option value="${n}"${String(n)===fN?' selected':''}>第 ${n} 堂</option>`).join('');
+  $('count').textContent=L.length?`共 ${L.length} 筆、${names.length} 位學生`:'';
+  $('empty').classList.toggle('hide',L.length>0);$('main').classList.toggle('hide',!L.length);
+  if(!L.length)return;
+  /* 每位學生最新一次 */
+  $('over').innerHTML=`<thead><tr><th>學生</th>${TESTS.map(n=>`<th>第 ${n} 堂</th>`).join('')}</tr></thead><tbody>${names.map(nm=>`<tr><th><button class="lnk" data-name="${esc(nm)}">${esc(nm)}</button></th>${TESTS.map(n=>{const r=L.find(x=>x.name===nm&&x.n===n);
+    return `<td>${r?`<span class="${r.done?(r.pass?'pass':'fail'):'muted'}">${res(r)}</span><small>${esc((r.d||'').slice(5))}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+  /* 明細 */
+  const D=L.filter(r=>(!fName||r.name===fName)&&(!fN||String(r.n)===fN));
+  $('det').innerHTML=`<thead><tr><th>日期</th><th>學生</th><th>過關</th><th>會拼讀</th><th>會拼寫</th><th>知道中文</th><th>結果</th><th>要補</th><th></th></tr></thead><tbody>${D.map(r=>{
+    const need=[r.missR&&r.missR.length?'唸錯：'+r.missR.join(', '):'',r.missM&&r.missM.length?'中文不會：'+r.missM.join(', '):'',r.miss&&r.miss.length?'錯的：'+r.miss.join(', '):''].filter(Boolean).join('；');
+    const parts=(r.parts||[]).map(p=>`${p.l} ${p.v??'-'}/${p.m}`).join('；');
+    return `<tr><td>${esc(r.d)}</td><td>${esc(r.name)}</td><td>第 ${esc(r.n)} 堂<small>${esc(parts)}</small></td><td>${g(r.g&&r.g.read)}</td><td>${g(r.g&&r.g.spell)}</td><td>${g(r.g&&r.g.mean)}</td><td><span class="${r.done?(r.pass?'pass':'fail'):'muted'}">${res(r)}</span></td><td class="need">${esc(need)}</td><td><button class="del" data-del="${esc(r.id)}" aria-label="刪除這筆">刪除</button></td></tr>`}).join('')}</tbody>`;
+}
+function csv(){const L=load().sort((a,b)=>(a.name||'').localeCompare(b.name||'','zh-Hant')||(a.n-b.n)||(a.t-b.t));
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['日期','學生','堂','測驗','各項','會拼讀','會拼寫','知道中文','字母','結果','唸錯','中文不會','錯的']].concat(L.map(r=>[r.d,r.name,r.n,r.title,(r.parts||[]).map(p=>`${p.l} ${p.v??'-'}/${p.m}`).join('；'),g(r.g&&r.g.read),g(r.g&&r.g.spell),g(r.g&&r.g.mean),g(r.g&&r.g.letter),res(r),(r.missR||[]).join(' '),(r.missM||[]).join(' '),(r.miss||[]).join(' ')]));
+  return '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')}
+function down(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function importText(text){let d;try{d=JSON.parse(text)}catch(e){toast('這個檔案不是過關紀錄的備份檔');return}
+  const R=Array.isArray(d)?d:d&&Array.isArray(d.records)?d.records:null;if(!R){toast('這個檔案不是過關紀錄的備份檔');return}
+  const ok=R.filter(r=>r&&typeof r.id==='string'&&typeof r.name==='string'&&r.name&&Number.isFinite(+r.n));
+  const L=load();const m=new Map(L.map(r=>[r.id,r]));let add=0,upd=0;
+  ok.forEach(r=>{const o=m.get(r.id);if(!o){m.set(r.id,r);add++}else if((r.t||0)>(o.t||0)){m.set(r.id,r);upd++}});
+  if(!store([...m.values()])){toast('存不進去：這台電腦的瀏覽器不讓網頁存資料');return}
+  render();toast(`匯入完成：新增 ${add} 筆${upd?`、更新 ${upd} 筆`:''}${ok.length<R.length?`，${R.length-ok.length} 筆格式不對沒匯入`:''}`)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.name!=null){fName=b.dataset.name;render();$('det').scrollIntoView?.({behavior:'smooth',block:'start'})}
+  else if(b.dataset.del){const L=load();const r=L.find(x=>x.id===b.dataset.del);if(r&&confirm(`刪除 ${r.name} ${r.d} 第 ${r.n} 堂的紀錄？`)){store(L.filter(x=>x.id!==r.id));render();toast('已刪除')}}
+  else if(b.id==='xCsv'){if(!load().length){toast('還沒有紀錄');return}down(`百宏拼讀過關紀錄-${today()}.csv`,csv(),'text/csv;charset=utf-8');toast('已下載 Excel 可開的表')}
+  else if(b.id==='xJson'){if(!load().length){toast('還沒有紀錄');return}down(`百宏拼讀過關紀錄備份-${today()}.json`,JSON.stringify({app:'bhcs-phonics-passlog',v:1,exported:new Date().toISOString(),records:load()},null,1),'application/json');toast('已下載備份檔，到另一台電腦用「匯入備份檔」')}
+  else if(b.id==='xClear'){if(!load().length)return;if(confirm('清除這台電腦上全部的過關紀錄？清除前建議先「匯出備份檔」。這個動作不能復原。')){store([]);render();toast('已全部清除')}}
+});
+$('fName').onchange=e=>{fName=e.target.value;render()};$('fN').onchange=e=>{fN=e.target.value;render()};
+$('xFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''};
+render();
+})();
+</script>
+</body>
+</html>

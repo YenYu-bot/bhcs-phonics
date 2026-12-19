@@ -475,7 +475,7 @@ kit|ty 小貓
 @sent I like music.
 @sent My kitty is silly.
 @goal 知道母音在音節最後（開音節）通常唸字母名；y 在單音節字尾唸 /aɪ/，在多音節字尾唸 /i/。
-@how 先比較 go／got、he／hen：母音後面沒有子音關住，就唸長音。|兩個音節的字先拆：ba|by、ro|bot。拆音節頁可以點字母中間的縫切開，再點重音。|第二個音節常唸得又輕又短（pilot 的 lot、human 的 man），這叫弱讀，第 32、37 堂會再練。
+@how 先比較 go／got、he／hen：母音後面沒有子音關住，就唸長音。|兩個音節的字先拆：ba|by、ro|bot。拆音節頁可以點字母中間的縫切開，再點重音。|第二個音節常唸得又輕又短（pilot 的 lot、human 的 man），這叫弱讀，第 32、37 堂會再練。|這條規則是用來判斷母音唸長還是短的方法；畫面上的切法照唸音切法顯示（和 VocabMaster 一樣，例如 ca-mel、fa-mi-ly），學生用拼讀規則切（cam|el）或照唸音切都算對。
 @err he 唸成 /hɛ/。|baby 唸成 /ˈbæbi/。|my 的 y 唸成 /i/。
 
 # 24 | 第 3 段複習與高頻字

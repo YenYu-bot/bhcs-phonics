@@ -715,5 +715,5 @@ liz|ard 蜥蜴 🦎
 @sent I got sand in my eye again.
 @review 25 26 27 28 29 30 31 32
 @goal 會用「先切 V|CV、唸不像字就翻回 VC|V」讀雙音節字；知道不重讀的音節常弱讀成 /ə/。第 4 段過關：看字唸 10 對 8、聽寫 10 對 7、新字遷移 5 對 3、看英文說中文 20 對 16、拆音節 5 對 4。
-@how 先照第 23 堂切在母音後面（ca|mel，前面唸長音），唸起來不像字，就翻回 cam|el，前面變短音。|分類：tiger、robot 第一個母音長；camel、lemon 第一個母音短。|弱讀 /ə/：lemon 的 on、seven 的 en 唸得又輕又短，聲音卡可以聽 /ʌ/ 比較。|高頻字整字記：could、would、should、friend、people、eye、because、again、water、your。
+@how 先照第 23 堂切在母音後面（ca|mel，前面唸長音），唸起來不像字，就翻回 cam|el，前面變短音。|分類：tiger、robot 第一個母音長；camel、lemon 第一個母音短。|弱讀 /ə/：lemon 的 on、seven 的 en 唸得又輕又短，聲音卡可以聽 /ʌ/ 比較。|高頻字整字記：could、would、should、friend、people、eye、because、again、water、your。|這條規則是用來判斷母音唸長還是短的方法；畫面上的切法照唸音切法顯示（和 VocabMaster 一樣，例如 ca-mel、fa-mi-ly），學生用拼讀規則切（cam|el）或照唸音切都算對。
 @err 一律切在母音後面，把 camel 唸成 /ˈkeɪməl/。|第二音節唸太重（lemon 唸成 le-MON）。|friend 唸成 /frind/，正確是 /frɛnd/。

@@ -147,6 +147,15 @@ PASS_HTML = f'''<section class="bk" id="pass"><h2>過關標準<small>每段最�
 <p class="muted">每一項都達到才算過關。沒過的學生只重練沒過的項目再考，不卡全班進度。過關結果會分開列「會拼讀」「會拼寫」「知道中文意思」，期末的「看字唸並說中文」唸和中文分開按，兩個都對才算一題。</p></section>
 '''
 
+MODE_HTML = '''<section class="bk modes" aria-label="使用方式"><h2>先選怎麼用</h2>
+<div class="modepick"><button data-mode="class" aria-pressed="false"><b>上課投影</b><span>老師用：照「上課主線」一步一步帶，聽力題由電腦播或老師唸，有計時、計分、過關測驗。</span></button>
+<button data-mode="self" aria-pressed="false"><b>學生練習</b><span>學生自己用：只留練習，不顯示過關測驗和教師提示；聲音播不出來時題目會先鎖住，不算答錯。</span></button></div>
+<p class="muted">選好之後點下面的課。之後在每一頁右上角也可以切換。這個選擇只存在這台裝置的瀏覽器。</p></section>
+<script>(function(){var k='bhp-mode',m='class';try{m=JSON.parse(localStorage.getItem(k))||'class'}catch(e){}
+function set(v){m=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===v));b.classList.toggle('on',b.dataset.mode===v)})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(b)set(b.dataset.mode)});set(m)})();</script>
+'''
+
 # ---------- 首頁 ----------
 BLK = {1: '字母大小寫與常見發音', 2: '短母音、CVC', 3: '長母音、字尾 e、母音組合', 4: '子音組合、字尾整塊、音節', 5: '總複習、長字聽寫'}
 cards = ''
@@ -165,6 +174,10 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 .lc b{font-size:28px;line-height:1}.lc span{font-size:15px;line-height:1.3}
 .lc:hover,.lc:focus-visible{border-color:currentColor}
 .lc.test{background:#fff4cc;color:#16224f}
+.modepick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.modepick button{display:flex;flex-direction:column;gap:6px;text-align:start;padding:16px 18px;border:3px solid var(--line);border-radius:18px;background:var(--panel);font-weight:400}
+.modepick button b{font-size:24px}
+.modepick button.on{border-color:var(--con);background:var(--bg);box-shadow:0 0 0 3px var(--con) inset}
 .passt{border-collapse:collapse;width:100%;background:var(--panel);border-radius:14px;overflow:hidden}
 .passt th,.passt td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
 .passt th small{display:block;font-weight:400;color:var(--soft)}
@@ -172,7 +185,7 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 </head>
 <body>
 <header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用，<b>每堂 90 分鐘</b>，共 40 堂。點一堂課就會打開那一堂；每堂的 90 分鐘流程在頁面「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂），標準見下方<a href="#pass">過關標準</a>。</p></div></header>
-''' + cards + PASS_HTML + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
+''' + MODE_HTML + cards + PASS_HTML + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
 <footer class="muted credit">Phonics sounds: Phonicademy (phonicademy.com)</footer></div>
 </body>
 </html>

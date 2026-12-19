@@ -3,7 +3,7 @@
 --bg:light-dark(#ffffff,#101a3a);--ink:light-dark(#16224f,#f2f5ff);--soft:light-dark(#5b6588,#b7c0e0);
 --band:#ffc934;--bandInk:#16224f;--navy:light-dark(#16224f,#e8ecff);
 --panel:light-dark(#f3f6ff,#18244d);--line:light-dark(#d6ddf3,#2c3a6e);
---vow:#ff4f5e;--con:light-dark(#2347c7,#8fb0ff);--sight:#0f9d75;--ok:#12a36a;--bad:#e0344a;
+--vow:light-dark(#d61f3c,#ff6b78);--con:light-dark(#2347c7,#8fb0ff);--sight:light-dark(#0b7a5b,#34d3a0);--ok:light-dark(#0b7d50,#3ad596);--bad:light-dark(#c8243a,#ff7a8a);
 --fs:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +25,7 @@ h1{font-size:clamp(24px,3.2vw,38px);line-height:1.05;margin:0;font-weight:900}
 .weeks button.on{background:var(--bg);color:var(--ink)}
 .wrap{max-width:1240px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
-.acts button.on{background:var(--vow);color:#fff}
+.acts button.on{background:var(--vow);color:light-dark(#fff,#1a0006)}
 .headrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .headrow h2{margin:0;font-size:clamp(20px,2.4vw,28px);line-height:1.15}
 .sky{font-size:14px;color:var(--soft)}
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:80px}
 .svgp{display:inline-block;width:1em;height:1em;vertical-align:-.12em}.svgp svg{width:100%;height:100%;display:block}
 .card{grid-template-columns:auto minmax(0,1fr)}
 .rec-row{margin-top:8px}
-button.rec,.btnlike.rec{background:var(--bad);color:#fff}
+button.rec,.btnlike.rec{background:var(--bad);color:light-dark(#fff,#1a0006)}
 .btnlike{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--panel);font-weight:700;cursor:pointer;border:2px solid var(--line)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .pad{position:relative;background:var(--bg);border-radius:18px;overflow:hidden;touch-action:none;border:2px solid var(--line)}

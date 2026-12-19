@@ -116,6 +116,7 @@ function render(){
    try{if(location.hash!=='#n='+S.n)history.replaceState(null,'','#n='+S.n)}catch(e){}}
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=BT[L.b];
+  $('wasp').textContent=SKY[L.n]?'對應 American School Phonics：'+SKY[L.n][1]:'';
   $('acts').innerHTML=actsHTML(L);nowHTML(L);
   const canScope0=SCOPED.includes(S.a)&&!noTeach(L)&&L.n!==17;
   const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));

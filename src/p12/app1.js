@@ -82,6 +82,7 @@ function render(){
    try{if(location.hash!=='#n='+S.n)history.replaceState(null,'','#n='+S.n)}catch(e){}}
   $('wt').textContent=`第 ${L.n} 堂　${L.t}`;
   $('wsky').textContent=L.b===1?'第 1 段：26 個字母的大小寫與常見發音':'第 2 段：短母音與 CVC';
+  $('wasp').textContent=SKY[L.n]?'對應 American School Phonics：'+SKY[L.n][1]:'';
   $('acts').innerHTML=actsHTML(L);nowHTML(L);
   const canScope0=SCOPED.includes(S.a)&&L.n!==8&&L.n!==16&&L.n!==1&&L.n!==9;
   const canScope=SCOPED.includes(S.a)&&(canScope0||hasCore(L));

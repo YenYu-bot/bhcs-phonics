@@ -227,3 +227,4 @@ body.self .notes,body.self .teach,body.self .tools,body.self #sndTip,body.self .
 @media(max-width:560px){.dock .row{padding:6px 8px;gap:6px}.dock button{padding:6px 9px;font-size:15px}.dock #full{display:none}}
 .wc{min-width:0}.wc .w{overflow-wrap:anywhere}
 .bigcard .wc .w{font-size:min(calc(72px*var(--fs)),12vw)}
+.asp{margin-top:2px}

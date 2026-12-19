@@ -36,6 +36,8 @@ wr('shared/pictures.js',
    'const XSVG=' + json.dumps(ns['XSVG'], ensure_ascii=False) + ';\n')
 
 # ---------- shared/beats.js（每個字的拍子切法，由 tools/beats.mjs 產生） ----------
+wr('shared/sky.js', '/* 對應 Skyline American School Phonics 的課次（依解答本的課目和字表）。 */\nconst SKY=' + rd('shared', 'skyline.json').strip() + ';\n')
+SKY = json.loads(rd('shared', 'skyline.json'))
 wr('shared/beats.js', '/* 聽音拍節的切法（照字典：短母音的閉音節不借子音）。由 tools/beats.mjs 產生。 */\nconst BEATS=' + rd('shared', 'beats.json').strip() + ';\n')
 
 # ---------- shared/lessons.js（40 堂清單） ----------
@@ -116,7 +118,7 @@ PAGES = [
          js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), ('shared', 'quest.js'), 'SVG', ('shared', 'test.js')] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
             [('shared', 'tools.js'), ('p35', 'boot.js')]),
 ]
-SCRIPTS = ['shared/pictures.js', 'shared/beats.js', 'shared/lessons.js']
+SCRIPTS = ['shared/pictures.js', 'shared/beats.js', 'shared/sky.js', 'shared/lessons.js']
 for P in PAGES:
     body = P['body']
     assert body.startswith('</style>\n</head>\n'), P['out']
@@ -161,7 +163,7 @@ BLK = {1: '字母大小寫與常見發音', 2: '短母音、CVC', 3: '長母音�
 cards = ''
 for b in range(1, 6):
     pg = 'lessons-01-16.html' if b <= 2 else 'lessons-17-40.html'
-    items = ''.join(f'<a class="lc{" test" if x["n"] % 8 == 0 else ""}" href="{pg}#n={x["n"]}"><b>{x["n"]}</b><span>{html.escape(x["t"])}</span></a>'
+    items = ''.join(f'<a class="lc{" test" if x["n"] % 8 == 0 else ""}" href="{pg}#n={x["n"]}"><b>{x["n"]}</b><span>{html.escape(x["t"])}</span><small class="asp" title="{html.escape(SKY[str(x["n"])][1])}">ASP {html.escape(SKY[str(x["n"])][0])}</small></a>'
                     for x in ALL40 if x['b'] == b)
     cards += f'<section class="bk"><h2>第 {b} 段<small>第 {(b-1)*8+1}～{b*8} 堂 · {BLK[b]}</small></h2><div class="grid">{items}</div></section>\n'
 home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂課的上課投影網頁。') + '''<style>
@@ -174,6 +176,7 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 .lc b{font-size:28px;line-height:1}.lc span{font-size:15px;line-height:1.3}
 .lc:hover,.lc:focus-visible{border-color:currentColor}
 .lc.test{background:#fff4cc;color:#16224f}
+.lc .asp{font-size:12px;line-height:1.3;color:var(--soft,#5b6588)}.lc.test .asp{color:#5b6588}
 .modepick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .modepick button{display:flex;flex-direction:column;gap:6px;text-align:start;padding:16px 18px;border:3px solid var(--line);border-radius:18px;background:var(--panel);font-weight:400}
 .modepick button b{font-size:24px}
@@ -184,7 +187,7 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 </style>
 </head>
 <body>
-<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用，<b>每堂 90 分鐘</b>，共 40 堂。點一堂課就會打開那一堂；每堂的 90 分鐘流程在頁面「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂），標準見下方<a href="#pass">過關標準</a>。</p></div></header>
+<header><div class="home-top"><h1>百宏自然拼讀 · 40 堂互動教學</h1><p class="muted">上課投影用，<b>每堂 90 分鐘</b>，共 40 堂。點一堂課就會打開那一堂；每堂的 90 分鐘流程在頁面「教師提示」。黃色是過關測驗（第 8、16、24、32、40 堂），標準見下方<a href="#pass">過關標準</a>。每堂下面的「ASP」是對應 American School Phonics 的課次（A、B 是 Book A、Book B，U 是 Unit，L 是 Lesson），寫「書上沒有」的是百宏自編。</p></div></header>
 ''' + MODE_HTML + cards + PASS_HTML + '''<div class="bk"><p class="muted">單字與句子用電腦英文語音（美式）。單獨的聲音用內建預設音檔，老師可以在頁面上錄自己的聲音取代（錄音只存在這台電腦的瀏覽器）。</p>
 <footer class="muted credit">Phonics sounds: Phonicademy (phonicademy.com)</footer></div>
 </body>

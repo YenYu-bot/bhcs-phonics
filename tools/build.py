@@ -88,6 +88,11 @@ def sfx_block(out):
 APPLY = ('/* 共用圖卡 */\nfor(const w in XPIC)if(ZH[w]&&!PIC[w])PIC[w]=XPIC[w];\n')
 SVGAPPLY = 'Object.assign(SVG,XSVG);\n'
 
+import hashlib
+def ver(rel):
+    '''檔案內容的短雜湊，加在網址後面：網站更新後，瀏覽器不會拿舊的 js、css 配新的網頁'''
+    return hashlib.md5(open(os.path.join(R, rel), 'rb').read()).hexdigest()[:8]
+
 def head(title, desc):
     return f'''<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -98,7 +103,7 @@ def head(title, desc):
 <meta name="description" content="{html.escape(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/style.css?v={ver('shared/style.css')}">
 '''
 
 PAGES = [
@@ -118,14 +123,14 @@ for P in PAGES:
     body = body[len('</style>\n</head>\n'):]
     js = '{\n' + sfx_block(P['out']) + ''.join(APPLY if f == 'APPLY' else SVGAPPLY if f == 'SVG' else rd(*f) for f in P['js']) + '\n}\n'
     wr('js/' + P['out'] + '.js', js)
-    tags = ''.join(f'<script src="{s}"></script>\n' for s in SCRIPTS + ['js/' + P['out'] + '.js'])
+    tags = ''.join(f'<script src="{s}?v={ver(s)}"></script>\n' for s in SCRIPTS + ['js/' + P['out'] + '.js'])
     page = head(P['title'], P['desc']) + '</head>\n' + body + rd('shared', 'floats.html') + tags + '</body>\n</html>\n'
     wr(P['out'] + '.html', page)
     if '--inline' in sys.argv:
         t = page
         for s in SCRIPTS + ['js/' + P['out'] + '.js']:
-            t = t.replace(f'<script src="{s}"></script>', '<script>\n' + open(os.path.join(R, s), encoding='utf8').read() + '</script>')
-        t = t.replace('<link rel="stylesheet" href="shared/style.css">', '<style>' + rd('shared', 'style.css') + '</style>')
+            t = t.replace(f'<script src="{s}?v={ver(s)}"></script>', '<script>\n' + open(os.path.join(R, s), encoding='utf8').read() + '</script>')
+        t = t.replace(f'<link rel="stylesheet" href="shared/style.css?v={ver("shared/style.css")}">', '<style>' + rd('shared', 'style.css') + '</style>')
         wr('build/' + P['out'] + '.html', t)
 
 # ---------- 過關標準（和各段過關頁一致，tests/new-pass.js 會核對） ----------

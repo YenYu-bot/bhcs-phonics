@@ -224,3 +224,6 @@ body.self .notes,body.self .teach,body.self .tools,body.self #sndTip,body.self .
 .opts button.ok::after,.bin.ok::after{content:" ✓";font-weight:900}
 .opts button.no::after,.slot.no::after{content:"✗";font-size:.5em;vertical-align:super;font-weight:900}
 @media (max-width:420px){.sylw .gap{width:14px}.sylw .gap::before{inset:-4px -9px}.modesw{margin-inline-start:0}}
+@media(max-width:560px){.dock .row{padding:6px 8px;gap:6px}.dock button{padding:6px 9px;font-size:15px}.dock #full{display:none}}
+.wc{min-width:0}.wc .w{overflow-wrap:anywhere}
+.bigcard .wc .w{font-size:min(calc(72px*var(--fs)),12vw)}

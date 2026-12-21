@@ -31,7 +31,7 @@ const bad=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));
  // 第 1～16 堂頁看得到同一份紀錄（同一台電腦）
  w=open('build/lessons-01-16.html','https://x.test/lessons-01-16.html#n=8');await wait(300);if(JSON.parse(w.localStorage.getItem('bhp-passlog')||'[]').length!==2)bad.push('shared across pages');
  // 紀錄頁
- w=open('records.html','https://x.test/records.html');await wait(100);d=w.document;q=s=>d.querySelector(s);
+ w=open('build/records.html','https://x.test/records.html');await wait(100);d=w.document;q=s=>d.querySelector(s);
  if(q('#main').classList.contains('hide'))bad.push('records hidden');
  const over=q('#over').textContent;if(!over.includes('王小明')||!over.includes('過關')||!over.includes('沒做完'))bad.push('overview '+over.slice(0,120));
  if(d.querySelectorAll('#det tbody tr').length!==2)bad.push('detail rows');

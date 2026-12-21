@@ -899,8 +899,7 @@ function actTransfer(st,L){
 }
 /* ========== 過關測驗（兩頁共用） ========== */
 /* 老師端過關紀錄：只存在這台電腦的瀏覽器（localStorage bhp-passlog），紀錄頁 records.html 可匯出、匯入 */
-const passLog=()=>{const v=gstore.get('passlog',[]);return Array.isArray(v)?v:[]};
-const passLogSet=L=>gstore.set('passlog',L);
+const passLog=()=>window.PassRecords?.read().rows || [];
 function runTest(st,cfg){
   const P=cfg.parts.map(p=>({...p,items:p.gen(),res:[],idx:0,num:null,shown:false,ans:false}));
   let part=0,saved=null;
@@ -968,7 +967,8 @@ function runTest(st,cfg){
     else if(b.dataset.tsay){say(p.sayOf(p.items[p.idx]))}
     else if(b.id==='tdShow'){p.shown=!p.shown;show()}
     else if(b.id==='tSave'){const nm=$('tName').value.trim();if(!nm){toast('請先在上面填學生姓名');$('tName').focus();return}
-      const r=record();const L=passLog().filter(x=>x.id!==r.id);L.push(r);if(passLogSet(L)){saved=r.id;show();toast(`已存：${nm}　${cfg.title}${r.done?(r.pass?'　過關':'　未過'):'　（還沒做完）'}`)}else toast('存不進去：這台電腦的瀏覽器不讓網頁存資料')}
+      const db=window.PassRecords;if(!db){toast('過關紀錄功能未載入，沒有變更資料。請重新整理後再試。');return}
+      const r=record();const out=db.update(rows=>[...rows.filter(x=>x.id!==r.id),r]);if(!out.error){saved=r.id;show();toast(`已存：${nm}　${cfg.title}${r.done?(r.pass?'　過關':'　未過'):'　（還沒做完）'}`)}else toast(db.messages[out.error])}
     else if(b.id==='tCopy'){const txt=resultText();const ta=$('tTxt');ta.value=txt;
       if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>toast('已複製，可以貼進紀錄表')).catch(()=>{ta.classList.remove('hide');ta.select();toast('無法自動複製，請手動複製下方文字')})}else{ta.classList.remove('hide');ta.select()}}};
   $('tBody').oninput=e=>{if(e.target.id==='tdN'){const p=P[part],v=e.target.value;p.num=v===''?null:Math.max(0,Math.min(p.max,+v))}};

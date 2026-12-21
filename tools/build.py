@@ -54,6 +54,7 @@ wr('shared/lessons.js', '/* 40 堂清單（由 tools/build.py 產生） */\ncons
 
 # ---------- shared/style.css ----------
 wr('shared/style.css', rd('shared', 'style.css'))
+wr('shared/pass-records.js', rd('shared', 'pass-records.js'))
 
 # ---------- 預設聲音（只嵌在教學頁裡） ----------
 import re
@@ -118,7 +119,7 @@ PAGES = [
          js=[('p35', 'data3.js'), 'APPLY', ('p35', 'js', 'app1.js'), ('shared', 'audio.js'), ('shared', 'route.js'), ('shared', 'quest.js'), 'SVG', ('shared', 'test.js')] + [('p35', 'js', f'app{i}.js') for i in range(2, 7)] +
             [('shared', 'tools.js'), ('p35', 'boot.js')]),
 ]
-SCRIPTS = ['shared/pictures.js', 'shared/beats.js', 'shared/sky.js', 'shared/lessons.js']
+SCRIPTS = ['shared/pictures.js', 'shared/beats.js', 'shared/sky.js', 'shared/lessons.js', 'shared/pass-records.js']
 for P in PAGES:
     body = P['body']
     assert body.startswith('</style>\n</head>\n'), P['out']
@@ -210,7 +211,10 @@ button.del{min-height:32px;padding:4px 10px;font-size:14px}
 a.btnlike{color:inherit;text-decoration:none}
 select{min-height:40px;padding:4px 8px;border-radius:10px}
 </style>'''
+pass_tag = f'<script src="shared/pass-records.js?v={ver("shared/pass-records.js")}"></script>\n'
 rec = (head('過關紀錄 · 百宏自然拼讀', '老師端的過關紀錄：只存在這台電腦，可匯出、匯入。') + _re.search(r'<style>[\s\S]*?</style>', home).group(0) + REC_CSS
-       + '\n</head>\n<body>\n' + rd('shared', 'records.html') + '<script>\n' + rd('shared', 'records.js') + '</script>\n</body>\n</html>\n')
+       + '\n</head>\n<body>\n' + rd('shared', 'records.html') + pass_tag + '<script>\n' + rd('shared', 'records.js') + '</script>\n</body>\n</html>\n')
 wr('records.html', rec)
+if '--inline' in sys.argv:
+    wr('build/records.html', rec.replace(pass_tag, '<script>\n' + rd('shared', 'pass-records.js') + '</script>\n'))
 print('ok', len(ALL40), '堂')

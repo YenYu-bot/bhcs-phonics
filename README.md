@@ -62,3 +62,7 @@ Phonics sounds: Phonicademy (phonicademy.com)
 - 過關測驗的「結果」可以按「存進過關紀錄」，資料只存在這台電腦的瀏覽器（localStorage 的 `bhp-passlog`），學生端不存進度。
 - `records.html`（由 `src/shared/records.html`、`records.js` 產生）列出每位學生最新一次和全部紀錄，可匯出 Excel 表（CSV）、匯出／匯入備份檔（JSON）換電腦用。
 - `src/shared/skyline.json`：每堂對應 Skyline American School Phonics 的課次，首頁和每堂標題下會顯示。
+
+## 第 9 堂學生試玩版
+
+先進單字練習站：必教 8 字、闖關補充 6 字、延伸 20 字（正式短 a 的 34 字）；可隨時回字卡，字卡不計分。最後救援保留未列入字卡的遷移字。五站積分上限仍為 20，試用不寫 Firebase。

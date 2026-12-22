@@ -8,10 +8,42 @@ for(const width of [320,390,1280]){
  await ctx.addInitScript(()=>{localStorage.setItem('bhp-demo-lesson9-points-v1',JSON.stringify({L09:['listen','blend','swap','spell','check']}));Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{lang:'en-US'}],cancel(){},speak(u){window.lastSpoken=u;setTimeout(()=>{if(window.audioFail){u.onerror?.({error:'synthesis-failed'});return}u.onstart?.();if(!window.holdAudio)setTimeout(()=>u.onend?.(),20)},15)}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}});
  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const p=await ctx.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));await p.goto(base+'pilot/lesson9.html');
+ assert.ok(await p.locator('#wordStudy').isVisible());assert.ok(await p.locator('#learner').isHidden());
+ assert.equal(await p.locator('#studyWords button').count(),8);
+ assert.equal(await p.locator('#studyWord').innerText(),'cat');
+ assert.match(await p.locator('#studyMeaning').innerText(),/貓/);
+ assert.equal(await p.locator('#score').innerText(),'0');
+ const allWords=[];
+ for(const [j,n] of [[0,8],[1,6],[2,20]]){
+   await p.locator('#studySets button').nth(j).click();
+   assert.equal(await p.locator('#studyWords button').count(),n);
+   allWords.push(...await p.locator('#studyWords .chip-word').allTextContents());
+ }
+ assert.equal(new Set(allWords).size,34);
+ const formal=fs.readFileSync(path.join(root,'../src/p12/data.js'),'utf8').match(/\{n:9,b:2,t:'短 a',acts:A2,\s*fam:(\[[^\n]+\]),/);
+ assert.ok(formal,'formal lesson-9 family source found');
+ const formalWords=JSON.parse(formal[1].replace(/'/g,'"')).flatMap(([,members])=>members);
+ assert.deepEqual(allWords.slice().sort(),formalWords.slice().sort());
+ for(const w of ['dam','tab','cab','lad'])assert.ok(!allWords.includes(w));
+ await p.locator('#studySets button').nth(0).click();
+ await p.locator('#studyWords button').nth(1).click();
+ assert.equal(await p.locator('#studyWord').innerText(),'hat');
+ await p.locator('#studySound button').click();await p.waitForFunction(()=>document.querySelector('#studyAudioStatus').textContent.includes('聽過'));
+ assert.equal(await p.evaluate(()=>window.lastSpoken.text),'hat');
+ await p.locator('#nextStudy').click();assert.equal(await p.locator('#studyWord').innerText(),'man');
+ await p.evaluate(()=>window.audioFail=true);await p.locator('#studySound button').click();await p.waitForFunction(()=>document.querySelector('#studyAudioStatus').textContent.includes('沒播出來'));await p.evaluate(()=>window.audioFail=false);await p.locator('#studySound button').click();await p.waitForFunction(()=>document.querySelector('#studyAudioStatus').textContent.includes('聽過'));
+ assert.equal(await p.locator('#score').innerText(),'0');
+ await p.evaluate(()=>window.scrollTo(0,0));
+ const prepBounds=await p.evaluate(()=>({start:document.querySelector('#startGame').getBoundingClientRect().bottom,next:document.querySelector('#nextStudy').getBoundingClientRect().bottom,width:document.documentElement.scrollWidth}));console.log(width,'practice',prepBounds);assert.ok(prepBounds.start>0&&prepBounds.start<844&&prepBounds.next<844&&prepBounds.width<=width);
+ await p.screenshot({path:'/tmp/phonics-prep-'+width+'.png',fullPage:true});
+ await p.evaluate(()=>window.holdAudio=true);await p.locator('#studySound button').click();await p.waitForTimeout(40);
+ await p.locator('#startGame').click();await p.evaluate(()=>{window.lastSpoken.onend?.();window.holdAudio=false});assert.ok(await p.locator('[data-answer]').first().isDisabled());
  const metrics=await p.evaluate(()=>({stage:Math.round(document.querySelector('#challenge').getBoundingClientRect().top),actions:Math.round(document.querySelector('.actions').getBoundingClientRect().bottom),width:document.documentElement.scrollWidth}));console.log(width,'stage',metrics);assert.ok(metrics.stage<380);assert.ok(metrics.actions<=844);assert.ok(metrics.width<=width);
  assert.equal(await p.locator('.mission').count(),5);assert.ok(await p.locator('[data-answer]').first().isDisabled());
  await p.evaluate(()=>window.holdAudio=true);await p.getByRole('button',{name:'播放題目',exact:true}).click();await p.waitForTimeout(40);await p.locator('.mission').nth(1).click();await p.evaluate(()=>{window.lastSpoken.onend?.();window.holdAudio=false});assert.ok(await p.locator('[data-answer]').first().isDisabled());await p.locator('.mission').nth(0).click();
  await p.evaluate(()=>window.audioFail=true);await p.getByRole('button',{name:'播放題目',exact:true}).click();await p.waitForTimeout(100);assert.ok(await p.locator('[data-answer]').first().isDisabled());await p.locator('#skip').click();assert.equal(await p.locator('#score').innerText(),'0');await p.evaluate(()=>window.audioFail=false);await p.locator('.mission').nth(0).click();assert.equal(await p.locator('#questionCount').innerText(),'1 / 4 題');
+ await p.locator('#reviewWords').click();assert.ok(await p.locator('#wordStudy').isVisible());assert.equal(await p.locator('#studyWord').innerText(),'man');assert.equal(await p.locator('#score').innerText(),'0');
+ await p.locator('#startGame').click();assert.equal(await p.locator('#questionCount').innerText(),'1 / 4 題');assert.ok(await p.locator('[data-answer]').first().isDisabled());
  const qs=[['cat','fan','map','bag'],['hat','man','dad','ham'],['cap','map','mat','man'],['cat','man','map','bag'],['dam','tab','cab','lad']];
  const from=['cat','cap','map','mat'];
  for(let step=0;step<5;step++)for(let i=0;i<4;i++){const w=qs[step][i];
@@ -76,7 +108,7 @@ for(const width of [320,390,1280]){
  }
  assert.equal(await p.locator('.summary-badges .collected').count(),5);assert.match(await p.locator('.first-check').innerText(),/3 \/ 4 題/);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('bhp-demo-lesson9-points-v1')).L09.length),5);
  await p.getByRole('button',{name:'再練一次'}).click();await p.getByRole('button',{name:'播放題目',exact:true}).click();await p.waitForFunction(()=>!document.querySelector('[data-answer]').disabled);await p.locator('.answers button').filter({hasText:/^cat$/}).click();assert.equal(await p.locator('#score').innerText(),'20');
- await p.locator('#teacher').click();assert.ok(await p.locator('#intro').isHidden());assert.equal(await p.locator('#teachNav button').count(),6);await p.locator('#teachNav button').nth(2).click();assert.ok((await p.locator('#slide .word').innerText()).includes('man'));await p.locator('#student').click();await p.reload();assert.equal(await p.locator('#score').innerText(),'20');assert.deepEqual(err,[]);console.log(width,'PASS: audio guard, delayed source/destination, train and swap, independent rescue and retries, cap, teacher and reload');await browser.close()
+ await p.locator('#teacher').click();assert.ok(await p.locator('#intro').isHidden());assert.equal(await p.locator('#teachNav button').count(),6);await p.locator('#teachNav button').nth(2).click();assert.ok((await p.locator('#slide .word').innerText()).includes('man'));await p.locator('#student').click();await p.reload();assert.equal(await p.locator('#score').innerText(),'20');assert.ok(await p.locator('#wordStudy').isVisible());assert.deepEqual(err,[]);console.log(width,'PASS: word preparation, audio guard, delayed source/destination, train and swap, independent rescue and retries, cap, teacher and reload');await browser.close()
 }
 server.close()
 })().catch(e=>{console.error(e);server.close();process.exit(1)})

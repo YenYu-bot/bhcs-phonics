@@ -13,6 +13,22 @@ const words=[
 ];
 // A fixed reusable bank, independent of the answer. Letters are reusable (dad).
 const bank='abcdfghmnpst'.split('');
+// The formal Lesson 9 training families: 34 known-practice words, excluding transfer words.
+const studyFamilies=[
+ ['-at','cat 貓|hat 帽子|mat 墊子|bat 蝙蝠；球棒|sat 坐（過去式）|rat 大老鼠|fat 胖的|pat 輕拍'],
+ ['-an','man 男人|fan 扇子|pan 平底鍋|can 罐子；能夠|ran 跑（過去式）|van 廂型車'],
+ ['-ap','map 地圖|cap 鴨舌帽|tap 輕敲；水龍頭|nap 小睡|gap 縫隙|lap 膝上'],
+ ['-ad','dad 爸爸|pad 墊子；便條本|sad 難過的|bad 壞的|had 有（過去式）|mad 生氣的'],
+ ['-ag','bag 包包|tag 標籤|wag 搖（尾巴）|rag 抹布'],
+ ['-am','ham 火腿|jam 果醬|ram 公羊|yam 番薯']
+].flatMap(([family,list])=>list.split('|').map(entry=>{const [word,...meaning]=entry.split(' ');return {word,family,meaning:meaning.join(' ')}}));
+const coreStudy=['cat','hat','man','fan','map','dad','bag','ham'];
+const gameStudy=['mat','pan','cap','tap','tag','rag'];
+const studySets=[
+ {label:'必教字',items:coreStudy.map(w=>studyFamilies.find(x=>x.word===w)),hint:'這 8 個先認識，練習短 a 的基本拼讀。'},
+ {label:'闖關補充',items:gameStudy.map(w=>studyFamilies.find(x=>x.word===w)),hint:'這些字和闖關裡的字相近，注意不同的開頭或字尾。'},
+ {label:'延伸字',items:studyFamilies.filter(x=>!coreStudy.includes(x.word)&&!gameStudy.includes(x.word)),hint:'本堂其餘的字，按照字尾排列，不用一次全部學完。'}
+];
 // New trial namespace; do not erase or import the earlier demo's awarded badges.
 const demoKey='bhp-demo-lesson9-points-v3';
 function demoRead(){try{return normalizeLessons(JSON.parse(localStorage.getItem(demoKey)||'{}'))}catch{return {}}}
@@ -23,10 +39,11 @@ const rescueFirst=new Map();
 const promptInstruction=()=>step===1?'聽完，選字母裝上三節車廂。':step===2?'比較原字與新字，選一節車廂換音。':step>=3?'聽完，自己拼出三個字母的短 a 單字。':'聽到了嗎？選出你聽到的字。';
 const active=()=>words[step][q];
 const earned=()=>mergeClaims(saved,lesson,pending).lessons.L09||[];
-let finished=false;
+let finished=false,studying=true,studySet=0,studyIndex=0;
+const seenStudy=new Set();
 function speak(word,waitForEnd=true){
   const serial=++promptSerial;
-  const current=()=>serial===promptSerial&&mode==='self'&&!answered;
+  const current=()=>serial===promptSerial&&mode==='self'&&!studying&&!answered;
   if(waitForEnd){audioReady=false;syncAnswerControls();feedback('正在播放，仔細聽！');document.querySelector('#challenge .sound')?.setAttribute('aria-busy','true')}
   try{
     const voices=speechSynthesis.getVoices(),v=voices.find(x=>/^en[-_]US$/i.test(x.lang))||voices.find(x=>/^en/i.test(x.lang));
@@ -63,8 +80,59 @@ function coloredWord(word,cls='word'){
   for(const ch of word)out.append(el('span',ch,ch==='a'?'phon-vowel':''));
   return out;
 }
+function stopSpeech(){++promptSerial;try{speechSynthesis.cancel()}catch{}}
+function studySpeak(item){
+  stopSpeech();const serial=promptSerial;
+  const valid=()=>serial===promptSerial&&mode==='self'&&studying;
+  const button=$('studySound').querySelector('button');
+  $('studyAudioStatus').textContent='正在播放整字…';button.setAttribute('aria-busy','true');
+  try{
+    const voices=speechSynthesis.getVoices(),v=voices.find(x=>/^en[-_]US$/i.test(x.lang))||voices.find(x=>/^en/i.test(x.lang));
+    if(!v)throw Error('no voice');
+    const u=new SpeechSynthesisUtterance(item.word);u.voice=v;u.lang=v.lang;u.rate=.8;
+    let started=false,settled=false;const timer=setTimeout(()=>finish(false),15000);
+    function finish(ok){if(settled)return;settled=true;clearTimeout(timer);if(!valid())return;button.setAttribute('aria-busy','false');$('studyAudioStatus').textContent=ok?'聽過了，試著自己再唸一次。':'聲音沒播出來，請再試一次，或請老師示範。'}
+    u.onstart=()=>started=true;u.onend=()=>finish(started);u.onerror=()=>finish(false);speechSynthesis.speak(u);
+  }catch{if(valid()){button.setAttribute('aria-busy','false');$('studyAudioStatus').textContent='目前沒有可用的英文語音，請老師示範。'}}
+}
+function renderStudy(){
+  stopSpeech();
+  const group=studySets[studySet],item=group.items[studyIndex];seenStudy.add(item.word);
+  $('studyPosition').textContent=(studyIndex+1)+' / '+group.items.length+' 字';
+  $('studyWord').replaceChildren(...Array.from(item.word,ch=>el('span',ch,ch==='a'?'phon-vowel':'')));
+  $('studyMeaning').textContent=item.meaning;
+  $('studyFamily').textContent=item.word[0]+' + '+item.family.slice(1)+' → '+item.word+'　（'+item.family+' 字族）';
+  $('studySound').replaceChildren(soundButton('聽整字發音',()=>studySpeak(item)));
+  $('studyAudioStatus').textContent='可以重播，不用答題。';
+  $('studyListHint').textContent=group.hint;
+  $('studySets').replaceChildren(...studySets.map((g,i)=>{
+    const b=button(g.label+' '+g.items.length,'',()=>{studySet=i;studyIndex=0;renderStudy()});
+    b.setAttribute('aria-pressed',String(i===studySet));return b;
+  }));
+  $('studyWords').replaceChildren(...group.items.map((w,i)=>{
+    const b=button('','study-chip',()=>{studyIndex=i;renderStudy()});
+    b.setAttribute('aria-pressed',String(i===studyIndex));b.setAttribute('aria-label',w.word+' '+w.meaning);
+    b.append(coloredWord(w.word,'chip-word'),el('small',w.meaning),el('small',seenStudy.has(w.word)?'看過':'','seen'));return b;
+  }));
+  $('prevStudy').disabled=studyIndex===0&&studySet===0;
+  $('nextStudy').textContent=studyIndex===group.items.length-1?(studySet===2?'回必教字':'下一組'):'下一個字';
+}
+$('prevStudy').onclick=()=>{if(studyIndex>0)studyIndex--;else if(studySet>0){studySet--;studyIndex=studySets[studySet].items.length-1}renderStudy()};
+$('nextStudy').onclick=()=>{if(studyIndex<studySets[studySet].items.length-1)studyIndex++;else{studySet=(studySet+1)%studySets.length;studyIndex=0}renderStudy()};
+function showStudy(){
+  if(mode!=='self'||saveBusy)return;
+  studying=true;stopSpeech();audioReady=false;syncAnswerControls();
+  $('wordStudy').hidden=false;$('learner').hidden=true;$('reviewWords').hidden=true;$('introTagline').hidden=false;renderStudy();window.scrollTo(0,0);$('studyTitle').focus({preventScroll:true});
+}
+function showGame(){
+  if(mode!=='self'||saveBusy)return;
+  studying=false;stopSpeech();$('wordStudy').hidden=true;$('learner').hidden=false;$('reviewWords').hidden=false;$('introTagline').hidden=true;window.scrollTo(0,0);
+  if(!finished&&!answered)render();
+  $('challenge').querySelector('h2')?.focus({preventScroll:true});
+}
+$('startGame').onclick=showGame;$('reviewWords').onclick=showStudy;
 function goStation(i){
-  if(mode!=='self'||saveBusy||i<0||i>=words.length)return;
+  if(mode!=='self'||studying||saveBusy||i<0||i>=words.length)return;
   step=i;
   const unfinished=words[i].findIndex((_,j)=>!correct[i].has(j));
   q=unfinished===-1?0:unfinished;
@@ -89,7 +157,7 @@ function syncAnswerControls(){
   for(const b of document.querySelectorAll('#challenge [data-answer]'))b.disabled=answered||(!audioReady&&needsAudio());
 }
 function answer(value,control){
-  if(mode!=='self'||answered||(needsAudio()&&!audioReady))return;
+  if(mode!=='self'||studying||answered||(needsAudio()&&!audioReady))return;
   const normalized=String(value).trim().toLowerCase();
   if(!normalized||!(/^[a-z]+$/).test(normalized)) {feedback('請先拼出英文單字，再確認。','retry');return}
   const ok=normalized===active().word;
@@ -217,15 +285,15 @@ const slides=[
 function teacherRender(){
   const d=slides[teacherSlide],p=$('slide'),word=coloredWord(d.word);p.replaceChildren(el('h2',d.title),word,el('p',d.desc),soundButton('播放整字示範',()=>speak(d.say,false)));$('teachNav').replaceChildren(...slides.map((s,i)=>{const b=button('','',()=>{teacherSlide=i;teacherRender()});if(i===teacherSlide)b.setAttribute('aria-current','step');b.append(el('span',String(i+1),'slide-no'),el('span',s.title));return b}));$('teacherStep').textContent='教學 '+(teacherSlide+1)+' / '+slides.length;$('slideBack').disabled=teacherSlide===0;$('slideNext').disabled=teacherSlide===slides.length-1;
 }
-function setMode(next){if(next===mode)return;mode=next;document.body.classList.toggle('teaching',mode==='class');$('intro').hidden=mode==='class';++promptSerial;try{speechSynthesis.cancel()}catch{};$('teacher').setAttribute('aria-pressed',String(mode==='class'));$('student').setAttribute('aria-pressed',String(mode==='self'));$('learner').hidden=mode!=='self';$('projector').hidden=mode!=='class';$('points').hidden=mode==='class';$('accountPanel').hidden=!CLOUD_ENABLED||mode==='class';if(mode==='class')teacherRender();else render()}
+function setMode(next){if(next===mode)return;mode=next;document.body.classList.toggle('teaching',mode==='class');$('intro').hidden=mode==='class';++promptSerial;try{speechSynthesis.cancel()}catch{};$('teacher').setAttribute('aria-pressed',String(mode==='class'));$('student').setAttribute('aria-pressed',String(mode==='self'));$('learner').hidden=mode!=='self';$('projector').hidden=mode!=='class';$('points').hidden=mode==='class';$('accountPanel').hidden=!CLOUD_ENABLED||mode==='class';$('wordStudy').hidden=mode==='class'||!studying;$('learner').hidden=mode==='class'||studying;if(mode==='class')teacherRender();else if(studying)showStudy();else showGame()}
 $('fullscreen').hidden=!document.fullscreenEnabled;$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('projector').requestFullscreen()}catch{$('fullscreen').textContent='無法切換全螢幕'}};document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕'});
 $('teacher').onclick=()=>setMode('class');$('student').onclick=()=>setMode('self');$('slideBack').onclick=()=>{if(teacherSlide>0){teacherSlide--;teacherRender()}};$('slideNext').onclick=()=>{if(teacherSlide<slides.length-1){teacherSlide++;teacherRender()}};
-points();render();
+points();renderStudy();
 if(CLOUD_ENABLED){
  $('accountPanel').hidden=false;
  const loginForm=$('loginForm'),logout=$('logout'),msg=$('accountStatus');
  let loginBusy=false;
- function resetPractice(){step=0;q=0;pending=[];correct.forEach(x=>x.clear());rescueFirst.clear();if(mode==='self')render();points()}
+ function resetPractice(){step=0;q=0;pending=[];finished=false;answered=false;studying=true;studySet=0;studyIndex=0;seenStudy.clear();correct.forEach(x=>x.clear());rescueFirst.clear();if(mode==='self')showStudy();points()}
  async function setAccount(who){
    const fresh=await cloud.points.load(who);
    owner=who;saved=fresh;resetPractice();loginForm.hidden=true;logout.hidden=false;msg.textContent=who.name+'，積分已同步';

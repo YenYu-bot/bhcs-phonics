@@ -1,12 +1,28 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>短 a · 拼讀探險｜百宏文教</title><link rel="stylesheet" href="lesson9.css?v=3"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>短 a · 拼讀探險｜百宏文教</title><link rel="stylesheet" href="lesson9.css?v=4"></head>
 <body>
 <header class="top"><a class="brand" href="../index.html" aria-label="回百宏自然拼讀"><span class="brand-mark" aria-hidden="true">a</span><span><b>百宏自然拼讀</b><small>第 9 堂・短 a</small></span></a><div class="mode" role="group" aria-label="模式"><button id="teacher" aria-pressed="false">老師投影</button><button id="student" aria-pressed="true">學生練習</button></div></header>
 <main>
-<section id="intro" class="intro"><div class="welcome"><p class="eyebrow">PHONICS ADVENTURE · 09</p><h1>短 <em>a</em> 的拼讀探險</h1><p>搭列車、救單字，收集五枚徽章！</p></div><div id="points" class="points" aria-live="polite"><div class="gem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 4h20l10 13-20 27L4 17z" fill="#f3b744" stroke="#9b671a" stroke-width="2"/><path d="M4 17h40M14 4l10 13L34 4M24 17v27" stroke="#fff2ca" stroke-width="2" fill="none"/></svg></div><div><small>本堂積分</small><strong><span id="score">0</span><span> / 20</span></strong><small id="pointNote">試用・不計正式分數</small></div></div></section>
+<section id="intro" class="intro"><div class="welcome"><p class="eyebrow">PHONICS ADVENTURE · 09</p><h1>短 <em>a</em> 的拼讀探險</h1><p id="introTagline">先學單字，再搭列車、救單字！</p><button id="reviewWords" class="quiet review-words" hidden>回單字練習</button></div><div id="points" class="points" aria-live="polite"><div class="gem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 4h20l10 13-20 27L4 17z" fill="#f3b744" stroke="#9b671a" stroke-width="2"/><path d="M4 17h40M14 4l10 13L34 4M24 17v27" stroke="#fff2ca" stroke-width="2" fill="none"/></svg></div><div><small>本堂積分</small><strong><span id="score">0</span><span> / 20</span></strong><small id="pointNote">試用・不計正式分數</small></div></div></section>
 <section id="accountPanel" class="extra" hidden><p id="accountStatus" role="status">登入 VocabMaster 帳號才會同步積分。</p><form id="loginForm"><input id="studentId" autocomplete="username" placeholder="VocabMaster 學號" aria-label="學號" required><input id="password" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼" required><button class="primary" type="submit">登入</button></form><button id="logout" hidden>登出</button><a href="../../vocabmaster/">前往 VocabMaster</a></section>
-<section id="learner" aria-label="拼讀探險">
+<section id="wordStudy" aria-label="闖關前單字練習">
+<div class="study-head"><div><p class="eyebrow">STEP 0 · 課前練習</p><h2 tabindex="-1" id="studyTitle">先學單字，再出發</h2><p>本堂短 a 共 34 個練習字。先學必教字，再認識闖關補充字；延伸字可之後練。</p></div><button class="primary" id="startGame">開始闖關</button></div>
+<div id="studySets" role="group" aria-label="單字練習分組" class="study-sets"></div>
+<div class="study-layout">
+<article class="study-card" aria-label="目前單字">
+<div class="study-progress"><span id="studyPosition"></span><span>短 a /æ/</span></div>
+<div id="studyWord" class="word" aria-live="polite"></div><p id="studyMeaning" class="study-meaning"></p>
+<p id="studyFamily" class="study-family"></p>
+<p class="study-tip">張大嘴、嘴角往兩邊拉。先自己讀，再聽整字確認。</p>
+<div id="studySound"></div><p id="studyAudioStatus" role="status" class="study-status"></p>
+<div class="study-actions"><button id="prevStudy" class="quiet">上一個</button><button id="nextStudy" class="primary">下一個字</button></div>
+</article>
+<div class="study-list"><h3>這組有哪些字？</h3><p id="studyListHint"></p><div id="studyWords" class="study-words"></div></div>
+</div>
+<p class="study-disclaimer">字卡可隨時重練，不計積分。最後救援會挑戰沒在字卡出現的新字。</p>
+</section>
+<section id="learner" aria-label="拼讀探險" hidden>
 <nav class="journey" id="journey" aria-label="五個拼讀任務"></nav>
 <div class="playground">
 <div class="progress"><div><span id="stepTitle">第一站</span><b id="stepName">聽音辨識</b></div><div class="dots" aria-hidden="true" id="dots"></div><span id="questionCount">1 / 4</span><div class="bar" aria-hidden="true"><i id="bar"></i></div></div>
@@ -22,4 +38,4 @@
 <details class="extra"><summary>教師備課與原版完整工具</summary><p>必教字 cat、man、map、dad、bag、ham、hat、fan。紙筆聽寫、計時器與原版聲音卡仍保留。</p><a href="../lessons-01-16.html#n=9">開啟原本第 9 堂</a></details></section>
 </main>
 <footer><span>試用版 · 無須登入，不寫入正式積分。</span><a href="../index.html">回完整課程</a></footer>
-<script type="module" src="lesson9.mjs?v=3"></script></body></html>
+<script type="module" src="lesson9.mjs?v=4"></script></body></html>

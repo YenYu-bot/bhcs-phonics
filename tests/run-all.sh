@@ -7,6 +7,7 @@ run(){ out=$(node "$@" 2>&1); code=$?; last=$(printf '%s\n' "$out" | tail -1); e
 run tests/pilot-points.mjs
 run tests/short-vowels-data.mjs
 run tests/review-data.mjs
+run tests/letters-data.mjs
 run tests/navigation.js
 run tests/p12-answers.js
 run tests/p12-sounds.js

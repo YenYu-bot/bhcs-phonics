@@ -1,0 +1,35 @@
+/* Letter adventure, including a word-image card and two distinctly named audio buttons. */
+#studyWord{display:flex;justify-content:center;gap:.28em;font-size:clamp(3.3rem,9vw,5.7rem)}
+#studySound{gap:8px;flex-wrap:wrap}
+#studySound .sound{font-size:.9rem;padding:8px 12px;min-height:45px}
+#studySound .sound svg{width:20px;height:20px}
+#studyWords .study-chip{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:3px;text-align:left;width:100%;min-height:62px}
+#studyWords .picture-glyph,#studyWords .pic-text{grid-row:span 2;text-align:center}
+#studyWords .chip-word{font-size:clamp(1.05rem,3vw,1.4rem);line-height:1.15}
+.picture-glyph{font-size:2.1rem;line-height:1.2}
+.pic-text{font-size:.85rem;line-height:1.2;color:#547064}
+.letter-target{font-size:clamp(3.1rem,9vw,5.4rem);font-weight:900;line-height:1.02;color:#285a4a;padding:8px 20px;background:#e4efe5;border-radius:15px}
+#challenge .letter-choices button{font-size:clamp(1.8rem,6vw,3rem);min-height:64px}
+#challenge .picture-choices button{display:grid;justify-items:center;gap:4px;font-size:1.04rem;min-height:80px}
+#challenge .picture-choices .picture-glyph{font-size:2.5rem}
+#challenge .picture-choices .pic-text{font-size:.82rem}
+#challenge .letter-choices button[data-answer]:disabled.correct{opacity:1}
+#soundFrame[hidden]{display:none}
+@media(max-width:670px){
+ .study-sets{gap:4px;margin:10px 0}.study-sets button{min-width:calc(25% - 4px);font-size:.8rem;min-height:42px;padding:5px}
+ #studyWord{font-size:3.3rem;margin:6px 0 0}
+ #studySound .sound{font-size:.85rem;padding:6px 10px}
+ #studyWords .study-chip{grid-template-columns:32px 1fr;min-height:55px;padding:5px}
+ #studyWords .picture-glyph{font-size:1.55rem}
+ #challenge .letter-choices button{min-height:55px}
+ #challenge .picture-choices button{min-height:69px}
+ #challenge .picture-choices .picture-glyph{font-size:1.9rem}
+}
+@media(max-width:360px){#studySound .sound{font-size:.78rem;padding:5px 8px}#studyWords .study-chip{grid-template-columns:28px 1fr}#studyWords .chip-word{font-size:1rem}}
+.picture-glyph.drawn svg{display:block;width:2.1em;height:2.1em;max-width:44px;max-height:44px}
+
+#studyWords .chip-word .phon-vowel{color:#b54c35;font-weight:900}
+
+#studySets[hidden]{display:none}
+#studyWords{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studyWords .chip-word{overflow-wrap:normal;word-break:normal}

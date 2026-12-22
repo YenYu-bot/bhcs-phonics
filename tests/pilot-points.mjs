@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {mergeClaims,lessonPoints,totalPoints,OBJECTIVES,identityFor,makePointsService} from '../pilot/points.mjs';
+let l={};for(let i=1;i<=40;i++){const a=mergeClaims(l,i,OBJECTIVES);assert.equal(a.added,20);l=a.lessons;assert.equal(mergeClaims(l,i,OBJECTIVES).added,0)}
+assert.equal(totalPoints(l),800);assert.equal(lessonPoints(l,9),20);
+assert.throws(()=>mergeClaims({},41,['listen']));assert.throws(()=>mergeClaims({},9,['hack']));assert.throws(()=>lessonPoints({L09:['listen','listen']},9));
+const mapping={accountId:'bhcs00001',role:'student'},acct={uid:'uid',role:'student',createdAt:123};
+assert.throws(()=>identityFor('bhcs00001','old',mapping,acct));
+assert.throws(()=>identityFor('bhcs00001','uid',mapping,{...acct,mustChangePassword:true}));
+assert.throws(()=>identityFor('bhcs00001','uid',mapping,{...acct,createdAt:undefined}));
+const a=identityFor('bhcs00001','uid',mapping,acct),b=identityFor('bhcs00001','uid2',mapping,{...acct,uid:'uid2',createdAt:456});
+let current=a,storage={};let transactions=0;
+const service=makePointsService({current:()=>current,read:async x=>({lessons:storage[x.epoch]}),transaction:async(x,update)=>{transactions++;const result=update(storage[x.epoch]);storage[x.epoch]=result.lessons;return result}});
+assert.equal((await service.save(a,9,['listen'])).added,4);
+assert.equal((await service.save(a,9,['listen','spell'])).added,4);
+assert.equal((await service.save(a,9,['spell'])).added,0);
+assert.equal(lessonPoints(await service.load(a),9),8);
+current=b;await assert.rejects(()=>service.save(a,9,['blend']));assert.equal(transactions,3);
+assert.equal(lessonPoints(await service.load(b),9),0);
+assert.equal((await service.save(b,9,['listen'])).added,4);assert.equal(lessonPoints(storage[a.epoch],9),8);
+console.log('points model PASS: 40 x 20, idempotence, generation and account switching');

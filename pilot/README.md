@@ -6,3 +6,7 @@
 - `cloud.mjs` 的 release switch 預設關閉。核准後才使用 VocabMaster 相同 Firebase Auth 的學生登入（獨立命名 app，不替換原本教師登入）。學生須通過 UID mapping、帳號角色、帳號建立日期與必須改密碼檢查；身分不合或雲端讀取失敗，不可顯示真實得分。
 - Firestore：`vm_phonics_points/{學號}/enrollments/{帳號 createdAt 數值字串}`，40 堂上限 800 分。每份僅含 `lessons`、`lastLesson`、`updatedAt`，不存姓名、密碼、單題作答或獨立可修改總分。以每堂 5 種成就推算積分；交易合併可處理重送與跨裝置重複，登入後冷讀一次紀錄，每次完成一堂才計畫儲存一次（規則內依賴讀取另計），未核對正式計費。
 - 權限規則須與 bhcs-system 的相依 PR 通過測試且由主管核准後發布。沿用 createdAt 可保留重設密碼前紀錄，學號重新建立不承接舊資料；舊帳號缺 createdAt 時拒絕並請主管確認，不自動補登。VocabMaster 刪除舊學號時移除其積分、管理端班級篩選與老師報表須先另行完成驗證，再啟用雲端。全校上線以前不能把沒有後端的客戶端練習積分當作可信防作弊成績或自動發放靈石。
+
+## UI v2 回歸
+- 學生：五站徽章地圖、明確的目前任務、音訊播放狀態、逐題回饋及略過不計分（可補練）；老師：獨立投影版面與教學導航。
+- `node tests/pilot-points.mjs`；選用瀏覽器測試：安裝 playwright-core，設定 CHROME_PATH 為 Chromium 路徑，執行 `node tests/pilot-ui.browser.cjs`。瀏覽器僅使用合成語音回呼及本機示範積分。

@@ -37,3 +37,38 @@ body.teaching{background:#edf1f2;color:#18363b}.teaching .top{background:#fff;bo
 @media(max-width:670px){.train-track{gap:7px;padding:3px 5px 16px}.locomotive{width:39px;flex-basis:39px}.train-car{height:56px;font-size:2.35rem;border-radius:10px}.train-car::after{height:10px;bottom:-13px;background:radial-gradient(circle at 12% 50%,#374b45 0 4px,transparent 5px),radial-gradient(circle at 88% 50%,#374b45 0 4px,transparent 5px)}.letter-bank{gap:5px}.letter-bank .letter{min-height:42px;font-size:1.3rem;border-radius:9px}.train-controls button{padding:5px 10px;font-size:.85rem}.rescue-scene{width:123px;height:95px}.reward-replay{min-height:38px;font-size:.76rem}.panel:has(.train-track),.panel:has(.rescue-scene){gap:9px;padding:12px 10px}}
 @media(max-width:360px){.panel:has(.train-track),.panel:has(.rescue-scene){gap:7px;padding:10px 9px}.intro{margin-bottom:8px}.journey{padding:1px 0}}
 @media(min-width:671px){.panel:has(.train-track),.panel:has(.rescue-scene){gap:10px;padding:16px 24px}.train-car{height:73px}.train-track{padding-bottom:17px}.panel:has(.rescue-scene) .rescue-scene{height:110px;width:144px}}
+
+/* Lesson preview: one card at a time with complete, staged word lists. */
+#wordStudy{border:1.5px solid var(--line);border-radius:24px;background:var(--cream);box-shadow:var(--shadow);padding:20px}
+.study-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.study-head h2{font-size:clamp(1.35rem,3vw,1.95rem);margin:.2rem 0}
+.study-head p:not(.eyebrow){color:#536557;font-size:.92rem}
+.study-head .primary{flex-shrink:0;min-width:126px}
+.study-sets{display:flex;gap:7px;margin:15px 0;flex-wrap:wrap}
+.study-sets button{flex:1;min-width:0;padding:8px 7px;font-size:.92rem}
+.study-sets button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.study-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:15px;align-items:start}
+.study-card{border:1.5px solid #b8d5c2;background:#f5fbf4;border-radius:19px;padding:16px;text-align:center}
+.study-progress{display:flex;justify-content:space-between;font-weight:800;color:#4b7465;font-size:.82rem}
+.study-card .word{margin:12px 0 0;font-size:clamp(3.5rem,9vw,5.5rem)}
+.study-meaning{font-size:1.15rem;font-weight:800;color:var(--green)}
+.study-family{font-size:1.08rem;font-weight:800;color:#425e53;margin:.65rem 0}
+.study-tip,.study-status{font-size:.85rem;color:#566957}
+#studySound{display:flex;justify-content:center;margin:12px 0 5px}
+.study-status{min-height:2.4em}
+.study-actions{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.study-list h3{margin:0;font-size:1.04rem}.study-list>p{font-size:.88rem;color:#536557}
+.study-words{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:7px}
+.study-chip{text-align:left;background:white;min-height:65px;padding:6px 9px;display:flex;flex-direction:column;align-items:flex-start}
+.study-chip[aria-pressed=true]{border-color:var(--green);background:#e4f0e8;outline:1px solid var(--green)}
+.chip-word{font:bold 1.5rem/1.2 system-ui;color:var(--ink)}.chip-word .phon-vowel{color:var(--red)}
+.study-chip small{font-size:.75rem;font-weight:600}.study-chip small.seen{color:#35735c;font-size:.65rem}
+.study-disclaimer{font-size:.84rem;color:#546657;margin:14px 0 0}
+.review-words{min-height:34px;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:670px){
+ #wordStudy{padding:12px;border-radius:19px}.study-head{gap:10px;align-items:flex-start}.study-head .primary{min-width:94px;padding:8px;font-size:.89rem}.study-head p:not(.eyebrow){font-size:.81rem}.study-head h2{font-size:1.31rem}
+ .study-sets{margin:10px 0;gap:5px}.study-sets button{font-size:.79rem;padding:8px 3px}.study-layout{grid-template-columns:1fr;gap:12px}.study-card{padding:11px}
+ .study-card .word{font-size:3.7rem;margin:6px 0 0}.study-family{margin:.25rem 0;font-size:.98rem}.study-tip,.study-status{font-size:.79rem}#studySound{margin:8px 0 3px}
+ .study-words{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.study-chip{padding:5px 7px;min-height:58px}.chip-word{font-size:1.25rem}.review-words{min-height:32px;padding:2px 0;font-size:.84rem}
+
+}

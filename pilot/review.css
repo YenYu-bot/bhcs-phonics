@@ -1,0 +1,31 @@
+.teacher-link{display:inline-flex;align-items:center;min-height:44px;border:1px solid #c8c7b1;padding:8px 12px;border-radius:12px;background:#fffaf0;color:#285b4f;font-weight:750;text-decoration:none;white-space:nowrap}
+.review-fox{color:#ad7632;font-size:1.5rem;flex:0 0 28px;text-align:center}
+#studyWord.sentence{font-size:clamp(1.5rem,5vw,2.8rem);line-height:1.3;letter-spacing:0;overflow-wrap:normal}
+#studyWords.sentences{grid-template-columns:1fr}#studyWords.sentences .chip-word{font-size:1rem;line-height:1.35}
+#studyWords .study-chip{min-width:0}#studyWords .chip-word{overflow-wrap:anywhere}
+.review-context{font-size:clamp(1.3rem,4vw,2.25rem)!important;font-weight:800;color:var(--ink)!important;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.review-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,580px)}
+.review-choices button{min-height:58px;padding:10px 6px;font-size:clamp(1.15rem,3vw,1.85rem);background:#fff;border-color:#c9c1ac;overflow-wrap:anywhere}
+.review-choices.long button{font-size:1rem;grid-column:1/-1;min-height:44px;text-align:left}
+.review-choices button.correct{background:#d1edcf;border-color:#4a9251;color:#25562c;opacity:1}.review-choices button.wrong{border-color:#c47868;background:#fff0e6}
+.review-builder{width:min(100%,540px);display:grid;gap:10px}.review-slots{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;border:2px dashed #b5c2a8;background:#f1f6e9;min-height:64px;padding:7px;border-radius:12px}
+.review-slot{min-width:42px;min-height:45px;padding:5px 8px;border-radius:10px;background:white;font-size:1.3rem}.review-slot[aria-pressed=true]{outline:3px solid #d1a250;background:#fff2ca}
+.review-bank{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.review-bank button{min-width:0;padding:5px;font-size:1.3rem;background:white;border-radius:9px}
+.review-bank.words{display:flex;justify-content:center;flex-wrap:wrap}.review-bank.words button{font-size:1.08rem;min-height:44px;padding:5px 10px}
+.review-controls{display:flex;justify-content:center;gap:8px}.review-controls button{min-height:44px}
+.review-result{margin:0!important;color:#286149!important;font-size:1.05rem;font-weight:750}
+.review-jewel{display:grid;place-items:center;width:60px;height:60px;background:#f7d77b;border:2px solid #bc8a32;border-radius:50%;color:#735018;font-size:2rem}
+.review-rule{font-weight:800;color:#2a6455}
+@media(max-width:670px){.intro .welcome h1{font-size:1.43rem}.welcome{min-width:0}.teacher-link{font-size:.82rem;padding:6px 8px}.review-slots{min-height:54px;gap:4px;padding:4px}.review-slot{min-height:42px;min-width:38px;font-size:1.18rem}.review-builder{gap:7px}.review-bank button{min-height:42px;font-size:1.18rem}.review-bank.words button{min-height:40px}.review-choices button{min-height:50px}.panel:has(.review-builder){gap:9px;padding:12px 10px}.review-choices.long button{min-height:42px}.panel:has(.review-choices.long){gap:8px}.review-jewel{width:46px;height:46px;font-size:1.4rem}.review-result{font-size:.88rem}.study-list{min-width:0}.study-chip{padding:5px}.study-card .word.sentence{font-size:1.8rem}}
+@media(max-width:360px){.review-bank.words button{font-size:1rem;padding:4px 6px}.review-controls button{padding:5px 9px}.panel:has(.review-builder){gap:7px;padding:9px}.review-slot{font-size:1.05rem}.review-context{font-size:1.25rem!important}.panel h2{font-size:1.2rem}}
+.review-context{background:#eef5ec;border:1px solid #c9ddcf;border-radius:14px;padding:7px 12px}
+.review-bank button:hover:not(:disabled),.review-choice button:hover:not(:disabled){border-color:#3d8068;background:#f0f9ed}
+.review-bank.words button{background:#f8f5df;border-color:#c7b89a}
+#challenge .review-slot[aria-pressed=true]{box-shadow:0 2px 0 #cca153}
+/* Compact working area even when the builder contains long sentences. */
+#challenge{gap:10px;padding:14px 14px;min-height:265px}
+#challenge:has(.review-builder){gap:8px;padding:12px 14px}
+#challenge .review-builder{gap:7px}
+#challenge .review-builder .study-status{margin:0;min-height:0;font-size:.78rem}
+@media(min-width:671px){#challenge .review-bank:not(.words){grid-template-columns:repeat(9,minmax(0,1fr))}#challenge h2{font-size:1.65rem}}
+@media(max-width:670px){#challenge{gap:8px;padding:10px 10px;min-height:235px}#challenge:has(.review-builder){gap:6px;padding:9px 10px}#challenge h2{font-size:1.26rem}.review-slot{min-height:40px}.review-controls button{min-height:42px}.guide{min-height:58px}}

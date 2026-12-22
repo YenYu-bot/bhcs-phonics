@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{const f=new URL(req.url,'http://local
   const link=n=>p.locator('.lc').filter({has:p.locator('b',{hasText:new RegExp('^'+n+'$')})});
   for(let n=9;n<=13;n++)assert.equal(await link(n).getAttribute('href'),'lessons-01-16.html#n='+n);
   await p.getByRole('button',{name:/學生練習/}).click();
-  assert.equal(await link(9).getAttribute('href'),'pilot/lesson9.html');assert.equal(await link(14).getAttribute('href'),'lessons-01-16.html#n=14');
+  assert.equal(await link(9).getAttribute('href'),'pilot/lesson9.html');assert.equal(await link(14).getAttribute('href'),'pilot/review.html?n=14');
   for(let n=10;n<=13;n++){
    const cfg=SHORT_VOWELS[n];
    await p.goto(base+'index.html');assert.equal(await link(n).getAttribute('href'),'pilot/short-vowels.html?n='+n);

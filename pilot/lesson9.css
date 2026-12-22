@@ -72,3 +72,5 @@ body.teaching{background:#edf1f2;color:#18363b}.teaching .top{background:#fff;bo
  .study-words{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.study-chip{padding:5px 7px;min-height:58px}.chip-word{font-size:1.25rem}.review-words{min-height:32px;padding:2px 0;font-size:.84rem}
 
 }
+
+.contrast-box{border:1px solid #c6d8cf;border-radius:14px;padding:10px;background:#eef5ec;margin-bottom:12px}.contrast-box p{color:#526a59;font-size:.85rem;margin:3px 0 8px}.contrast-pairs{display:flex;gap:6px;flex-wrap:wrap}.contrast-pair{display:flex;align-items:center;gap:4px;padding:6px 9px;min-height:42px;flex-wrap:wrap;background:white}.contrast-pair .chip-word{font-size:1.1rem}.contrast-pair small{font-size:.72rem;color:#3d735f}

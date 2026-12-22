@@ -1,7 +1,7 @@
 // Optional Chromium acceptance: install playwright-core; set CHROME_PATH to its Chromium executable. Synthetic speech and demo only.
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../pilot');
-const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');const f=path.basename(u.pathname);if(!['lesson9.html','lesson9.css','lesson9.mjs','points.mjs','cloud.mjs'].includes(f)){res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8'});res.end(fs.readFileSync(path.join(root,f)))});
+const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');const f=path.basename(u.pathname);if(!['lesson9.html','lesson9.css','lesson9.mjs','points.mjs','cloud.mjs','short-vowels-data.mjs'].includes(f)){res.writeHead(404).end();return}res.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8'});res.end(fs.readFileSync(path.join(root,f)))});
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port+'/';const launch=()=>chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage',...(process.env.CHROME_EXTRA_ARGS||'').split(' ').filter(Boolean)],headless:true});
 for(const width of [320,390,1280]){
  const browser=await launch();const ctx=await browser.newContext({viewport:{width,height:844}});

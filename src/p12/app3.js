@@ -45,19 +45,19 @@ function similar(t,pool,n){
 function actListen(st,L){
   const pool=curWords(L);
   const sets=L.sets||(L.n===16||S.scope==='all'?LS[13].sets.filter(z=>z.every(w=>pool.includes(w))):null);
-  let ok=0,tot=0,cur=null,done=false,first=true;
+  let ok=0,tot=0,cur=null,done=false,first=true,prompt=null;
   st.innerHTML=`<div class="row">${scoreBar('l',`<span>本輪還有 <span id="lLeft">${pool.length}</span> 題</span>`)}<span class="spacer"></span><button class="pri" id="lsNext">下一題</button><button id="lsAgain">再唸一次</button></div>
-  <p class="muted" style="margin:0">聽一個字，選出正確的拼法。${sets?'會混入五個短母音的對比組。':''}</p><div class="opts" id="lsOpts"><p class="muted">按「下一題」開始。</p></div>`;
+  <p class="muted" style="margin:0">聽一個字，選出正確的拼法。${sets?'會混入五個短母音的對比組。':''}</p><p id="lsStatus" class="muted" role="status"></p><div class="opts" id="lsOpts"><p class="muted">按「下一題」開始。</p></div>`;
   const next=()=>{const key='ls'+L.n+S.scope;const t=draw(key,pool);cur=t;$('lLeft').textContent=left(key);
     const set=sets&&sets.find(z=>z.includes(t));let opts;
     if(set&&set.length>=3)opts=shuf(set);
     else if(set)opts=shuf([...set,...similar(t,pool.filter(x=>!set.includes(x)),4-set.length)]);
     else opts=shuf([t,...similar(t,pool,3)]);
-    done=false;first=true;$('lsOpts').innerHTML=opts.map(x=>`<button data-o="${x}" class="en">${x}</button>`).join('');say(cur)};
-  $('lsOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||done)return;
+    done=false;first=true;$('lsOpts').innerHTML=opts.map(x=>`<button data-o="${x}" class="en" disabled>${x}</button>`).join('');prompt=listenPrompt(cur,$('lsOpts'),$('lsStatus'))};
+  $('lsOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||done||!prompt?.allowed)return;
     if(b.dataset.o===cur){b.classList.add('ok');done=true;tot++;if(first)ok++;$('lOk').textContent=ok;$('lTot').textContent=tot}
-    else{first=false;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');say(cur)}};
-  $('lsNext').onclick=next;$('lsAgain').onclick=()=>cur&&say(cur);
+    else{first=false;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');prompt.replay()}};
+  $('lsNext').onclick=next;$('lsAgain').onclick=()=>prompt?.replay();
 }
 
 /* ========== c、k、ck ========== */

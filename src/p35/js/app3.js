@@ -63,18 +63,18 @@ function listenSets(L,pool){
 }
 function actListen(st,L){
   const pool=curWords(L);const sets=listenSets(L,pool);
-  let ok=0,tot=0,cur=null,done=false,first=true;
+  let ok=0,tot=0,cur=null,done=false,first=true,prompt=null;
   st.innerHTML=`<div class="row">${scoreBar('l',`<span>本輪還有 <span id="lLeft">${pool.length}</span> 題</span>`)}<span class="spacer"></span><button class="pri" id="lsNext">下一題</button><button id="lsAgain">再唸一次</button></div>
-  <p class="muted" style="margin:0">聽一個字，選出正確的拼法。${sets.length?'會混入本堂的對比組（只差一個聲音的字）。':''}</p><div class="opts" id="lsOpts"><p class="muted">按「下一題」開始。</p></div><div id="lsFb" class="mid" style="text-align:center;min-height:1.3em"></div>`;
+  <p class="muted" style="margin:0">聽一個字，選出正確的拼法。${sets.length?'會混入本堂的對比組（只差一個聲音的字）。':''}</p><p id="lsStatus" class="muted" role="status"></p><div class="opts" id="lsOpts"><p class="muted">按「下一題」開始。</p></div><div id="lsFb" class="mid" style="text-align:center;min-height:1.3em"></div>`;
   const next=()=>{const key='ls'+L.n+S.scope;const t=draw(key,pool);cur=t;$('lLeft').textContent=left(key);
     const bad=new Set(HOMO[t]||[]);
     const set=sets.find(z=>z.includes(t));let base=set?set.filter(w=>w!==t&&!bad.has(w)):[];
     base=shuf(base).slice(0,3);const opts=shuf([t,...base,...similar(t,pool.filter(x=>!base.includes(x)),3-base.length)]);
-    done=false;first=true;$('lsFb').textContent='';$('lsOpts').innerHTML=opts.map(x=>`<button data-o="${x}" class="en">${x}</button>`).join('');say(cur)};
-  $('lsOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||done)return;
+    done=false;first=true;$('lsFb').textContent='';$('lsOpts').innerHTML=opts.map(x=>`<button data-o="${x}" class="en" disabled>${x}</button>`).join('');prompt=listenPrompt(cur,$('lsOpts'),$('lsStatus'))};
+  $('lsOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||done||!prompt?.allowed)return;
     if(b.dataset.o===cur){b.classList.add('ok');done=true;tot++;if(first)ok++;$('lOk').textContent=ok;$('lTot').textContent=tot;$('lsFb').innerHTML=`${picHTML(PIC[cur]||'')} <span class="zh">${esc(ZH[cur]||'')}</span>`}
-    else{first=false;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');say(cur)}};
-  $('lsNext').onclick=next;$('lsAgain').onclick=()=>cur&&say(cur);
+    else{first=false;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');prompt.replay()}};
+  $('lsNext').onclick=next;$('lsAgain').onclick=()=>prompt?.replay();
 }
 
 /* ========== 句子 ========== */

@@ -1,33 +1,77 @@
-/* 聲音備援：沒有英文語音、語音沒開始播、學生練習時鎖住選項 */
-const __P=require('path'),__R=__P.join(__dirname,'..');
-const {JSDOM}=require('jsdom');const fs=require('fs');
-const mk=(file,{voices,starts=true,mode,read})=>{const dom=new JSDOM(fs.readFileSync(file,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/p.html#n='+(file.includes('17-40')?20:9),beforeParse(win){
-  if(mode)win.localStorage.setItem('bhp-mode',JSON.stringify(mode));if(read)win.localStorage.setItem('bhp-read',JSON.stringify(read));
-  win.__s=[];win.Audio=function(s){this.play=()=>Promise.resolve()};win.SpeechSynthesisUtterance=function(t){this.text=t};
-  win.speechSynthesis={getVoices:()=>voices?[{lang:'en-US',name:'S'}]:[],cancel(){},speaking:false,speak(u){win.__s.push(u.text);if(starts)setTimeout(()=>u.onstart&&u.onstart())},onvoiceschanged:null};
-  const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?()=>({width:1}):k in t?t[k]:(()=>{}),set:(t,k,v)=>{t[k]=v;return true}});win.HTMLCanvasElement.prototype.getContext=()=>ctx;}});
-  return dom.window};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));const bad=[];
+/* Current-prompt audio gating in both lesson bundles. Simulated speech and clip events. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {JSDOM}=require('jsdom');
+const tick=()=>new Promise(r=>setTimeout(r,0));
+async function fixture(file,{voices=true,mode='self',read='auto'}={}){
+  const pending=[];
+  const dom=new JSDOM(fs.readFileSync(file,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://phonics.test/#n='+(file.includes('17-40')?20:9),beforeParse(w){
+    w.localStorage.setItem('bhp-mode',JSON.stringify(mode));
+    w.localStorage.setItem('bhp-read',JSON.stringify(read));
+    w.Audio=function(){this.play=()=>Promise.resolve();this.pause=()=>{}};
+    w.SpeechSynthesisUtterance=function(t){this.text=t};
+    w.speechSynthesis={getVoices:()=>voices?[{lang:'en-US',name:'Test'}]:[],cancel(){},speak(u){pending.push(u)}};
+    w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:1}):()=>{}});
+  }});
+  await tick();
+  const w=dom.window,d=w.document,q=id=>d.getElementById(id);
+  const options=()=>[...d.querySelectorAll('#lsOpts button')];
+  const last=()=>pending.at(-1);
+  const complete=u=>{u.onstart?.();u.onend?.()};
+  const blocked=()=>{assert.ok(options().length>1);assert.ok(options().every(b=>b.disabled));assert.equal(q('lTot').textContent,'0')};
+  const answer=u=>options().find(b=>b.dataset.o===u.text);
+  d.querySelector('#acts [data-a="listen"]').click();
+  q('lsNext').click();
+  return {w,d,q,pending,options,last,complete,blocked,answer};
+}
 (async()=>{
- for(const file of [__P.join(__R,'build/lessons-01-16.html'),__P.join(__R,'build/lessons-17-40.html')]){const tag=file.split('/').pop();
-  // 1 上課投影、沒有英文語音 → 自動改老師朗讀，選項可以按
-  let w=mk(file,{voices:false});await wait(300);let d=w.document;d.querySelector('#acts [data-a="listen"]').click();d.getElementById('lsNext').click();await wait(50);
-  if(!d.getElementById('readBox'))bad.push(tag+' no readBox');if(d.getElementById('stage').classList.contains('nosnd'))bad.push(tag+' class locked');
-  if(JSON.parse(w.localStorage.getItem('bhp-read'))!=='teacher')bad.push(tag+' read not saved');
-  const rb=d.getElementById('rbW');if(!rb||!rb.classList.contains('hide'))bad.push(tag+' answer visible');d.getElementById('rbShow').click();if(rb.classList.contains('hide'))bad.push(tag+' rbShow');
-  // 2 學生練習、沒有語音 → 鎖住、有換一題
-  w=mk(file,{voices:false,mode:'self'});await wait(300);d=w.document;d.querySelector('#acts [data-a="listen"]').click();d.getElementById('lsNext').click();await wait(50);
-  if(!d.getElementById('stage').classList.contains('nosnd'))bad.push(tag+' self not locked');if(!d.getElementById('sbSkip'))bad.push(tag+' no skip');if(d.getElementById('sbRead'))bad.push(tag+' self has teacher button');
-  const first=[...d.querySelectorAll('#lsOpts [data-o]')].map(b=>b.dataset.o).join();d.getElementById('sbSkip').click();await wait(50);
-  // 換一題後會再播一次（仍失敗），題目要換
-  const second=[...d.querySelectorAll('#lsOpts [data-o]')].map(b=>b.dataset.o).join();if(first===second)bad.push(tag+' skip same');
-  // 3 有語音但沒開始播 → 2.5 秒後鎖住；上課投影有「改成老師朗讀」
-  w=mk(file,{voices:true,starts:false});await wait(300);d=w.document;d.querySelector('#acts [data-a="listen"]').click();d.getElementById('lsNext').click();await wait(2700);
-  if(!d.getElementById('stage').classList.contains('nosnd'))bad.push(tag+' silent not locked');if(!d.getElementById('sbRead'))bad.push(tag+' no read btn');
-  d.getElementById('sbRead').click();await wait(20);if(d.getElementById('stage').classList.contains('nosnd')||!d.getElementById('readBox'))bad.push(tag+' sbRead');
-  // 4 正常 → 不鎖、沒有提示框
-  w=mk(file,{voices:true});await wait(300);d=w.document;d.querySelector('#acts [data-a="listen"]').click();d.getElementById('lsNext').click();await wait(2700);
-  if(d.getElementById('stage').classList.contains('nosnd')||d.getElementById('sndBar')||d.getElementById('readBox'))bad.push(tag+' ok but locked');
-  if(!d.getElementById('sndTip'))bad.push(tag+' no tip');d.getElementById('tipGo').click();if(d.getElementById('fSnd').classList.contains('hide'))bad.push(tag+' panel');
- }
- console.log('bad',bad.length,bad);process.exit(0)})();
+  for(const name of ['lessons-01-16.html','lessons-17-40.html']){
+    const file=path.join(__dirname,'../build',name);
+    {
+      const {w,d,q,options,last,complete,blocked,answer}=await fixture(file);
+      try{
+        const original=last();blocked();
+        original.onstart();blocked();
+        original.onerror({error:'audio-hardware'});blocked();
+        assert.ok(q('sbSkip'));assert.ok(!q('sbRead'));
+        answer(original).dispatchEvent(new w.MouseEvent('click',{bubbles:true}));blocked();
+        q('sbTest').click();q('sndT1').click();
+        assert.equal(last().text,'cat');complete(last());blocked();assert.ok(q('sndBar'));
+        q('sndT2').click();await tick();blocked();assert.ok(q('sndBar'));
+        q('sbAgain').click();assert.equal(last().text,original.text);
+        const prior=last();q('lsNext').click();const current=last();
+        assert.notEqual(current.text,prior.text);
+        complete(prior);blocked();
+        prior.onerror({error:'audio-hardware'});blocked();assert.ok(!q('sndBar'));
+        current.onstart();blocked();current.onend();
+        assert.ok(options().every(b=>!b.disabled));answer(current).click();
+        assert.equal(q('lOk').textContent,'1');assert.equal(q('lTot').textContent,'1');
+        q('lsNext').click();const abandoned=last();
+        d.querySelector('#modeSw [data-mode="class"]').click();q('lsNext').click();
+        abandoned.onerror({error:'audio-hardware'});
+        complete(abandoned);blocked();assert.ok(!q('sndBar'));
+      } finally{w.close()}
+    }
+    {
+      const {w,q,options,blocked}=await fixture(file,{voices:false,mode:'class'});
+      try{
+        blocked();assert.ok(!q('readBox'));
+        q('sbRead').click();
+        assert.ok(q('readBox'));assert.ok(q('rbW').classList.contains('hide'));
+        assert.ok(options().every(b=>!b.disabled));
+        assert.equal(JSON.parse(w.localStorage.getItem('bhp-read')),'teacher');
+      } finally{w.close()}
+    }
+    {
+      const {w,q,last,blocked}=await fixture(file,{mode:'self',read:'teacher'});
+      try{
+        blocked();assert.ok(last());assert.ok(!q('readBox'));
+        last().onerror({error:'canceled'});blocked();
+        assert.ok(q('sbAgain'));assert.ok(!q('sbRead'));
+        q('sbSkip').click();assert.ok(last());blocked();
+      } finally{w.close()}
+    }
+  }
+  console.log('PASS: both lesson bundles, pending/error, two demos, retry, skip, stale callbacks and teacher mode');
+})().catch(e=>{console.error(e);process.exitCode=1});

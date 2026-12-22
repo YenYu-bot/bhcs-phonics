@@ -150,13 +150,14 @@ PASS_HTML = f'''<section class="bk" id="pass"><h2>過關標準<small>每段最�
 <p class="muted">每一項都達到才算過關。沒過的學生只重練沒過的項目再考，不卡全班進度。過關結果會分開列「會拼讀」「會拼寫」「知道中文意思」，期末的「看字唸並說中文」唸和中文分開按，兩個都對才算一題。</p></section>
 '''
 
-MODE_HTML = '''<section class="bk modes" aria-label="使用方式"><h2>先選怎麼用</h2>
+MODE_HTML = '''<style>.lc .new-practice{font-size:12px;color:#27614e;font-weight:800;background:#e2f0e5;padding:2px 6px;border-radius:8px;align-self:flex-start}.lc .new-practice[hidden]{display:none}</style>
+<section class="bk modes" aria-label="使用方式"><h2>先選怎麼用</h2>
 <div class="modepick"><button data-mode="class" aria-pressed="false"><b>上課投影</b><span>老師用：照「上課主線」一步一步帶，聽力題由電腦播或老師唸，有計時、計分、過關測驗。</span></button>
-<button data-mode="self" aria-pressed="false"><b>學生練習</b><span>學生自己用：只留練習，不顯示過關測驗和教師提示；聲音播不出來時題目會先鎖住，不算答錯。</span></button></div>
+<button data-mode="self" aria-pressed="false"><b>學生練習</b><span>學生自己用：第 9～13 堂已更新為先學單字、再闖關的新版；其他堂先維持原本練習。聲音播不出來不算答錯。</span></button></div>
 <p class="muted">選好之後點下面的課。之後在每一頁右上角也可以切換。這個選擇只存在這台裝置的瀏覽器。</p></section>
 <script>(function(){var k='bhp-mode',m='class';try{m=JSON.parse(localStorage.getItem(k))||'class'}catch(e){}
-function set(v){m=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===v));b.classList.toggle('on',b.dataset.mode===v)})}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(b)set(b.dataset.mode)});set(m)})();</script>
+function set(v){m=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===v));b.classList.toggle('on',b.dataset.mode===v)});document.querySelectorAll('[data-student-href]').forEach(function(a){a.setAttribute('href',v==='self'?a.dataset.studentHref:a.dataset.teacherHref);a.querySelector('.new-practice').hidden=v!=='self'})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(b)set(b.dataset.mode)});set(m);document.addEventListener('DOMContentLoaded',function(){set(m)})})();</script>
 '''
 
 # ---------- 首頁 ----------
@@ -164,8 +165,16 @@ BLK = {1: '字母大小寫與常見發音', 2: '短母音、CVC', 3: '長母音�
 cards = ''
 for b in range(1, 6):
     pg = 'lessons-01-16.html' if b <= 2 else 'lessons-17-40.html'
-    items = ''.join(f'<a class="lc{" test" if x["n"] % 8 == 0 else ""}" href="{pg}#n={x["n"]}"><b>{x["n"]}</b><span>{html.escape(x["t"])}</span><small class="asp" title="{html.escape(SKY[str(x["n"])][1])}">ASP {html.escape(SKY[str(x["n"])][0])}</small></a>'
-                    for x in ALL40 if x['b'] == b)
+    items = ''
+    for x in ALL40:
+        if x['b'] != b:
+            continue
+        n = x['n']
+        original = f'{pg}#n={n}'
+        student = ('pilot/lesson9.html' if n == 9 else f'pilot/short-vowels.html?n={n}') if 9 <= n <= 13 else None
+        attrs = f' data-teacher-href="{original}" data-student-href="{student}"' if student else ''
+        badge = '<small class="new-practice" hidden>新版練習</small>' if student else ''
+        items += f'<a class="lc{" test" if n % 8 == 0 else ""}" href="{original}"{attrs}><b>{n}</b><span>{html.escape(x["t"])}</span><small class="asp" title="{html.escape(SKY[str(n)][1])}">ASP {html.escape(SKY[str(n)][0])}</small>{badge}</a>'
     cards += f'<section class="bk"><h2>第 {b} 段<small>第 {(b-1)*8+1}～{b*8} 堂 · {BLK[b]}</small></h2><div class="grid">{items}</div></section>\n'
 home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂課的上課投影網頁。') + '''<style>
 .home-top{max-width:1240px;margin:auto;padding:22px 16px 8px}
@@ -195,6 +204,8 @@ home = head('百宏自然拼讀 40 堂互動教學', '百宏自然拼讀 40 堂�
 </html>
 '''
 wr('index.html', home)
+# Shared student-practice shell. Keep the approved lesson-9 link as the canonical short-a entry.
+wr('pilot/short-vowels.html', open(os.path.join(R, 'pilot/lesson9.html'), encoding='utf8').read().replace('<title>短 a · 拼讀探險｜百宏文教</title>', '<title>短母音 · 拼讀探險｜百宏文教</title>'))
 
 # ---------- 老師端過關紀錄頁 ----------
 import re as _re

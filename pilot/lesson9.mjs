@@ -1,10 +1,14 @@
-import { OBJECTIVES,CAP,mergeClaims,lessonPoints,normalizeLessons } from './points.mjs';
+import { OBJECTIVES,CAP,mergeClaims,lessonPoints,normalizeLessons,lessonKey } from './points.mjs';
 import { CLOUD_ENABLED,connectCloud } from './cloud.mjs';
-const $=id=>document.getElementById(id), lesson=9;
+import { SHORT_VOWELS } from './short-vowels-data.mjs?v=1';
+const $=id=>document.getElementById(id);
+const requested=Number(new URLSearchParams(location.search).get('n'));
+const lesson=Object.hasOwn(SHORT_VOWELS,requested)?requested:9;
+const config=SHORT_VOWELS[lesson],vowel=config?.vowel||'a',ipa=config?.ipa||'æ',key=lessonKey(lesson);
 const names=['聽音辨識','拼讀列車','換音列車','聽音拼寫','單字救援'];
 const stationNames=['聽聲音','拼列車','換車廂','聽寫字','救援站'];
 const stationGlyphs=['音','拼','換','寫','救'];
-const words=[
+const words=config?.words||[
  [{word:'cat',choices:['cat','hat','mat']},{word:'fan',choices:['man','fan','pan']},{word:'map',choices:['cap','tap','map']},{word:'bag',choices:['bag','tag','rag']}],
  ['hat','man','dad','ham'].map(word=>({word,train:true})),
  [{word:'cap',from:'cat'},{word:'map',from:'cap'},{word:'mat',from:'map'},{word:'man',from:'mat'}],
@@ -12,9 +16,9 @@ const words=[
  [{word:'dam',meaning:'水壩'},{word:'tab',meaning:'標籤片'},{word:'cab',meaning:'計程車'},{word:'lad',meaning:'男孩'}]
 ];
 // A fixed reusable bank, independent of the answer. Letters are reusable (dad).
-const bank='abcdfghmnpst'.split('');
+const bank=(config?.bank||'abcdfghmnpst').split('');
 // The formal Lesson 9 training families: 34 known-practice words, excluding transfer words.
-const studyFamilies=[
+const studyFamilies=config?.studyFamilies||[
  ['-at','cat 貓|hat 帽子|mat 墊子|bat 蝙蝠；球棒|sat 坐（過去式）|rat 大老鼠|fat 胖的|pat 輕拍'],
  ['-an','man 男人|fan 扇子|pan 平底鍋|can 罐子；能夠|ran 跑（過去式）|van 廂型車'],
  ['-ap','map 地圖|cap 鴨舌帽|tap 輕敲；水龍頭|nap 小睡|gap 縫隙|lap 膝上'],
@@ -22,23 +26,23 @@ const studyFamilies=[
  ['-ag','bag 包包|tag 標籤|wag 搖（尾巴）|rag 抹布'],
  ['-am','ham 火腿|jam 果醬|ram 公羊|yam 番薯']
 ].flatMap(([family,list])=>list.split('|').map(entry=>{const [word,...meaning]=entry.split(' ');return {word,family,meaning:meaning.join(' ')}}));
-const coreStudy=['cat','hat','man','fan','map','dad','bag','ham'];
-const gameStudy=['mat','pan','cap','tap','tag','rag'];
+const coreStudy=config?.coreStudy||['cat','hat','man','fan','map','dad','bag','ham'];
+const gameStudy=config?.gameStudy||['mat','pan','cap','tap','tag','rag'];
 const studySets=[
- {label:'必教字',items:coreStudy.map(w=>studyFamilies.find(x=>x.word===w)),hint:'這 8 個先認識，練習短 a 的基本拼讀。'},
+ {label:'必教字',items:coreStudy.map(w=>studyFamilies.find(x=>x.word===w)),hint:'這 '+coreStudy.length+' 個先認識，練習短 '+vowel+' 的基本拼讀。'},
  {label:'闖關補充',items:gameStudy.map(w=>studyFamilies.find(x=>x.word===w)),hint:'這些字和闖關裡的字相近，注意不同的開頭或字尾。'},
  {label:'延伸字',items:studyFamilies.filter(x=>!coreStudy.includes(x.word)&&!gameStudy.includes(x.word)),hint:'本堂其餘的字，按照字尾排列，不用一次全部學完。'}
 ];
 // New trial namespace; do not erase or import the earlier demo's awarded badges.
-const demoKey='bhp-demo-lesson9-points-v3';
+const demoKey=lesson===9?'bhp-demo-lesson9-points-v3':'bhp-demo-lesson'+lesson+'-points-v1';
 function demoRead(){try{return normalizeLessons(JSON.parse(localStorage.getItem(demoKey)||'{}'))}catch{return {}}}
 let saved=demoRead(),pending=[],mode='self',step=0,q=0,answered=false,audioReady=false,promptSerial=0,teacherSlide=0,cloud=null,owner=null,saveBusy=false;
 const correct=words.map(()=>new Set());
 const needsAudio=()=>true;
 const rescueFirst=new Map();
-const promptInstruction=()=>step===1?'聽完，選字母裝上三節車廂。':step===2?'比較原字與新字，選一節車廂換音。':step>=3?'聽完，自己拼出三個字母的短 a 單字。':'聽到了嗎？選出你聽到的字。';
+const promptInstruction=()=>step===1?'聽完，選字母裝上三節車廂。':step===2?'比較原字與新字，選一節車廂換音。':step>=3?'聽完，自己拼出三個字母的短 '+vowel+' 單字。':'聽到了嗎？選出你聽到的字。';
 const active=()=>words[step][q];
-const earned=()=>mergeClaims(saved,lesson,pending).lessons.L09||[];
+const earned=()=>mergeClaims(saved,lesson,pending).lessons[key]||[];
 let finished=false,studying=true,studySet=0,studyIndex=0;
 const seenStudy=new Set();
 function speak(word,waitForEnd=true){
@@ -60,7 +64,7 @@ function points(){
   const projected=lessonPoints(mergeClaims(saved,lesson,pending).lessons,lesson);
   $('score').textContent=projected;
   $('pointNote').textContent=CLOUD_ENABLED&&owner?(pending.length?'待儲存 '+(projected-lessonPoints(saved,lesson))+' 分':'已同步'):'試用・不計正式分數';
-  $('milestones').replaceChildren(...names.map((n,i)=>{const li=document.createElement('li');const earned=(saved.L09||[]).includes(OBJECTIVES[i]);li.textContent=n+'：'+(earned?'4 / 4 分':pending.includes(OBJECTIVES[i])?'待存 4 分':'未完成');return li}));
+  $('milestones').replaceChildren(...names.map((n,i)=>{const li=document.createElement('li');const earned=(saved[key]||[]).includes(OBJECTIVES[i]);li.textContent=n+'：'+(earned?'4 / 4 分':pending.includes(OBJECTIVES[i])?'待存 4 分':'未完成');return li}));
   drawJourney();
 }
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
@@ -77,33 +81,34 @@ function soundButton(label,handler){
 }
 function coloredWord(word,cls='word'){
   const out=el('div','',cls);
-  for(const ch of word)out.append(el('span',ch,ch==='a'?'phon-vowel':''));
+  for(const ch of word)out.append(el('span',ch,/[aeiou]/.test(ch)?'phon-vowel':''));
   return out;
 }
-function stopSpeech(){++promptSerial;try{speechSynthesis.cancel()}catch{}}
-function studySpeak(item){
+function stopSpeech(){++promptSerial;try{speechSynthesis.cancel()}catch{};document.querySelectorAll('#wordStudy [aria-busy=true]').forEach(b=>b.setAttribute('aria-busy','false'))}
+function studySpeak(item,control=null,status=$('studyAudioStatus')){
   stopSpeech();const serial=promptSerial;
   const valid=()=>serial===promptSerial&&mode==='self'&&studying;
-  const button=$('studySound').querySelector('button');
-  $('studyAudioStatus').textContent='正在播放整字…';button.setAttribute('aria-busy','true');
+  const button=control||$('studySound').querySelector('button');
+  status.textContent=control?'正在播放對比…':'正在播放整字…';button.setAttribute('aria-busy','true');
   try{
     const voices=speechSynthesis.getVoices(),v=voices.find(x=>/^en[-_]US$/i.test(x.lang))||voices.find(x=>/^en/i.test(x.lang));
     if(!v)throw Error('no voice');
     const u=new SpeechSynthesisUtterance(item.word);u.voice=v;u.lang=v.lang;u.rate=.8;
     let started=false,settled=false;const timer=setTimeout(()=>finish(false),15000);
-    function finish(ok){if(settled)return;settled=true;clearTimeout(timer);if(!valid())return;button.setAttribute('aria-busy','false');$('studyAudioStatus').textContent=ok?'聽過了，試著自己再唸一次。':'聲音沒播出來，請再試一次，或請老師示範。'}
+    function finish(ok){if(settled)return;settled=true;clearTimeout(timer);if(!valid())return;button.setAttribute('aria-busy','false');status.textContent=ok?(control?'聽過了，比較中間母音的不同。':'聽過了，試著自己再唸一次。'):'聲音沒播出來，請再試一次，或請老師示範。'}
     u.onstart=()=>started=true;u.onend=()=>finish(started);u.onerror=()=>finish(false);speechSynthesis.speak(u);
-  }catch{if(valid()){button.setAttribute('aria-busy','false');$('studyAudioStatus').textContent='目前沒有可用的英文語音，請老師示範。'}}
+  }catch{if(valid()){button.setAttribute('aria-busy','false');status.textContent='目前沒有可用的英文語音，請老師示範。'}}
 }
 function renderStudy(){
   stopSpeech();
   const group=studySets[studySet],item=group.items[studyIndex];seenStudy.add(item.word);
   $('studyPosition').textContent=(studyIndex+1)+' / '+group.items.length+' 字';
-  $('studyWord').replaceChildren(...Array.from(item.word,ch=>el('span',ch,ch==='a'?'phon-vowel':'')));
+  $('studyWord').replaceChildren(...Array.from(item.word,ch=>el('span',ch,/[aeiou]/.test(ch)?'phon-vowel':'')));
   $('studyMeaning').textContent=item.meaning;
-  $('studyFamily').textContent=item.word[0]+' + '+item.family.slice(1)+' → '+item.word+'　（'+item.family+' 字族）';
+  $('studyTip').textContent=(config?.mouth||'張大嘴、嘴角往兩邊拉。先自己讀，再聽整字確認。')+(item.word.endsWith('x')?' x 寫一個字母，發 /ks/ 兩個音。':'');
+  $('studyFamily').textContent=item.family.startsWith('-')&&item.word.length===item.family.length?item.word[0]+' + '+item.family.slice(1)+' → '+item.word+'　（'+item.family+' 字族）':item.word+'　（短 '+vowel+'）';
   $('studySound').replaceChildren(soundButton('聽整字發音',()=>studySpeak(item)));
-  $('studyAudioStatus').textContent='可以重播，不用答題。';
+  $('studyAudioStatus').textContent='可以重播，不用答題。';$('contrastStatus').textContent='先聽，再自己唸。';
   $('studyListHint').textContent=group.hint;
   $('studySets').replaceChildren(...studySets.map((g,i)=>{
     const b=button(g.label+' '+g.items.length,'',()=>{studySet=i;studyIndex=0;renderStudy()});
@@ -164,14 +169,14 @@ function answer(value,control){
   if(step===4&&!rescueFirst.has(q))rescueFirst.set(q,ok);
   if(!ok){if(control)control.classList.add('wrong');feedback(step===2?'再比較兩個整字的聲音，想想哪個音不同。':'沒關係，重新聽一次，再試試看。','retry');return}
   answered=true;correct[step].add(q);syncAnswerControls();if(control){control.classList.remove('wrong');control.classList.add('correct')}
-  drawDots();feedback('好棒！'+active().word+' 有短 a 的聲音。','success');
+  drawDots();feedback('好棒！'+active().word+' 有短 '+vowel+' 的聲音。'+(active().word.endsWith('x')?' x 是 /ks/ 兩個音。':''),'success');
   if(step===1||step===2){
     document.querySelector('.train-track')?.classList.add('departed');
     const replay=soundButton('聽正確整字',()=>speak(active().word,false));
     replay.classList.add('reward-replay');$('challenge').append(replay);
   }
   if(step===4)revealRescue(active());
-  if(correct[step].size===words[step].length&&!((saved.L09||[]).includes(OBJECTIVES[step])||pending.includes(OBJECTIVES[step]))){
+  if(correct[step].size===words[step].length&&!((saved[key]||[]).includes(OBJECTIVES[step])||pending.includes(OBJECTIVES[step]))){
     if(CLOUD_ENABLED&&owner){pending.push(OBJECTIVES[step]);feedback('徽章收集成功！4 分待儲存。','success')}
     else{const res=mergeClaims(saved,lesson,[OBJECTIVES[step]]);try{localStorage.setItem(demoKey,JSON.stringify(res.lessons));saved=res.lessons;feedback('徽章收集成功！獲得 4 分（示範）。','success')}catch{feedback('示範積分未能保存，請確認瀏覽器設定。','error')}}
     points();
@@ -190,7 +195,7 @@ function trainExercise(item,box){
   const cars=[];
   const labels=['第一節','第二節','第三節'];
   function refresh(){
-    cars.forEach((b,i)=>{b.textContent=letters[i]||'？';b.classList.toggle('selected',selected===i);b.classList.toggle('vowel-car',letters[i]==='a');b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',labels[i]+'車廂'+(letters[i]?' '+letters[i]:'，空白'))});
+    cars.forEach((b,i)=>{b.textContent=letters[i]||'？';b.classList.toggle('selected',selected===i);b.classList.toggle('vowel-car',/[aeiou]/.test(letters[i]||''));b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',labels[i]+'車廂'+(letters[i]?' '+letters[i]:'，空白'))});
   }
   for(let i=0;i<3;i++){const car=button('','train-car',()=>{if(answered||!audioReady)return;selected=i;refresh()});car.dataset.answer='1';cars.push(car);track.append(car)}
   const board=el('div','','letter-bank');
@@ -230,7 +235,7 @@ function revealRescue(item){
   const scene=document.querySelector('.rescue-scene');
   if(!scene)return;
   scene.classList.add('rescued');scene.setAttribute('aria-label','救援成功：'+item.meaning);
-  scene.innerHTML='<svg viewBox="0 0 180 140" aria-hidden="true">'+rescueArt[item.word]+'</svg>';
+  scene.innerHTML='<svg viewBox="0 0 180 140" aria-hidden="true">'+(rescueArt[item.word]||'<circle cx="90" cy="70" r="51" fill="#f6db85" stroke="#b78a35" stroke-width="5"/><path d="m64 71 18 18 36-39" fill="none" stroke="#38785b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg>';
   const caption=el('p',item.word+' · '+item.meaning,'rescue-caption');
   const replay=soundButton('聽正確整字',()=>speak(item.word,false));replay.classList.add('reward-replay');
   $('challenge').append(caption,replay);
@@ -247,7 +252,7 @@ function render(){
   if(item.choices){
     const a=el('div','','answers'),order=item.choices.slice();
     for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-    for(const word of order){const b=button('','',()=>answer(word,b));for(const ch of word)b.append(el('span',ch,ch==='a'?'phon-vowel':''));b.dataset.answer='1';a.append(b)}box.append(a);
+    for(const word of order){const b=button('','',()=>answer(word,b));for(const ch of word)b.append(el('span',ch,/[aeiou]/.test(ch)?'phon-vowel':''));b.dataset.answer='1';a.append(b)}box.append(a);
   }else if(item.train||item.from){
     trainExercise(item,box);
   }else{
@@ -274,7 +279,7 @@ $('next').onclick=()=>{if(!answered||finished)return;advance()};
 $('skip').onclick=()=>{if(answered||finished||saveBusy)return;advance()};
 $('back').onclick=()=>{if(step>0)goStation(step-1)};
 
-const slides=[
+const slides=config?.slides||[
  {title:'複習已學的字母音',word:'c a t',desc:'先讀每個音，再把三個音連起來。今天學短 a。',say:'cat'},
  {title:'短 a 的新規則',word:'cat',desc:'母音夾在兩個子音中間，通常唸短音 /æ/。嘴巴張大，嘴角往兩邊拉。',say:'cat'},
  {title:'合音拼讀',word:'man',desc:'指著 m、a、n 各讀一音，再連起來唸。先讓孩子嘗試，再聽整字。',say:'man'},
@@ -288,7 +293,30 @@ function teacherRender(){
 function setMode(next){if(next===mode)return;mode=next;document.body.classList.toggle('teaching',mode==='class');$('intro').hidden=mode==='class';++promptSerial;try{speechSynthesis.cancel()}catch{};$('teacher').setAttribute('aria-pressed',String(mode==='class'));$('student').setAttribute('aria-pressed',String(mode==='self'));$('learner').hidden=mode!=='self';$('projector').hidden=mode!=='class';$('points').hidden=mode==='class';$('accountPanel').hidden=!CLOUD_ENABLED||mode==='class';$('wordStudy').hidden=mode==='class'||!studying;$('learner').hidden=mode==='class'||studying;if(mode==='class')teacherRender();else if(studying)showStudy();else showGame()}
 $('fullscreen').hidden=!document.fullscreenEnabled;$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('projector').requestFullscreen()}catch{$('fullscreen').textContent='無法切換全螢幕'}};document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕'});
 $('teacher').onclick=()=>setMode('class');$('student').onclick=()=>setMode('self');$('slideBack').onclick=()=>{if(teacherSlide>0){teacherSlide--;teacherRender()}};$('slideNext').onclick=()=>{if(teacherSlide<slides.length-1){teacherSlide++;teacherRender()}};
-points();renderStudy();
+function initLesson(){
+  document.title='短 '+vowel+' · 拼讀探險｜百宏文教';
+  $('brandLesson').textContent='第 '+lesson+' 堂・短 '+vowel;
+  $('lessonEyebrow').textContent='PHONICS ADVENTURE · '+String(lesson).padStart(2,'0');
+  $('lessonVowel').textContent=vowel;
+  $('studyIntro').textContent='本堂短 '+vowel+' 共 '+studyFamilies.length+' 個練習字。先學必教字，再認識闖關補充字；延伸字可之後練。';
+  $('studyPhoneme').textContent='短 '+vowel+' /'+ipa+'/';
+  $('teacherEyebrow').textContent='CLASSROOM · LESSON '+String(lesson).padStart(2,'0');
+  $('teacherTitle').textContent='短 '+vowel+' · 課堂投影';
+  $('teacherCore').textContent='必教字 '+coreStudy.join('、')+'。紙筆聽寫、計時器與原版聲音卡仍保留。';
+  $('teacherOriginal').href='../lessons-01-16.html#n='+lesson;
+  $('teacherOriginal').textContent='開啟原本第 '+lesson+' 堂';$('teacherOriginal').onclick=()=>{try{localStorage.setItem('bhp-mode',JSON.stringify('class'))}catch{}};
+  if(config){
+    $('contrastBox').hidden=false;
+    $('contrastFocus').textContent=config.focus;
+    // Before any scored prompt, model the previous sound and the target sound.
+    $('contrastPairs').replaceChildren(...config.contrasts.map(([from,to])=>{
+      const b=button('','contrast-pair',()=>studySpeak({word:from+'. '+to+'.'},b,$('contrastStatus')));
+      b.append(coloredWord(from,'chip-word'),el('span',' → '),coloredWord(to,'chip-word'),el('small',' 聽對比'));
+      b.setAttribute('aria-label','聽 '+from+' 和 '+to+' 的對比');return b;
+    }));
+  }
+}
+initLesson();points();renderStudy();
 if(CLOUD_ENABLED){
  $('accountPanel').hidden=false;
  const loginForm=$('loginForm'),logout=$('logout'),msg=$('accountStatus');

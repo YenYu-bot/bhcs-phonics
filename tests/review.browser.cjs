@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{const f=new URL(req.url,'http://local
  await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());const p=await ctx.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));await p.goto(base+'index.html');
  const link=n=>p.locator('.lc').filter({has:p.locator('b',{hasText:new RegExp('^'+n+'$')})});
  await p.getByRole('button',{name:/上課投影/}).click();for(let n=14;n<=16;n++)assert.equal(await link(n).getAttribute('href'),'lessons-01-16.html#n='+n);
- await p.getByRole('button',{name:/學生練習/}).click();assert.equal(await link(17).getAttribute('href'),'lessons-17-40.html#n=17');
+ await p.getByRole('button',{name:/學生練習/}).click();assert.equal(await link(17).getAttribute('href'),'pilot/long-vowels.html?n=17');
  for(let n=14;n<=16;n++){
   await p.goto(base+'index.html');assert.equal(await link(n).getAttribute('href'),'pilot/review.html?n='+n);await link(n).click();await p.locator('#studyWord').waitFor();
   assert.equal(await p.locator('#teacherOriginal').getAttribute('href'),'../lessons-01-16.html#n='+n);

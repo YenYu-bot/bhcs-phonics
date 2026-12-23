@@ -1,0 +1,33 @@
+/* Long-vowel laboratory: spelling groups and a real draggable-free tile assembly. */
+.study-select-label{display:flex;align-items:center;gap:12px;width:100%;font-size:.9rem;font-weight:800;color:#45695c}
+.study-select-label select{flex:1;min-width:0;min-height:46px;border:1px solid #9fb8a8;border-radius:12px;padding:8px 10px;background:#eef5ec;font:inherit;color:var(--ink)}
+#studyWord .silent-e{color:#60766e;text-decoration:underline dashed;text-underline-offset:6px}
+#studyWord:not(.sentence){font-size:clamp(2.55rem,8vw,5.15rem)}
+#studyWord.sentence{font-size:clamp(1.4rem,4.6vw,2.55rem)}
+#studyWords .chip-word{overflow-wrap:normal;word-break:normal}
+#studyWords{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studyWords.sentences{grid-template-columns:1fr}
+#studyWords .study-chip{min-height:54px;text-align:left;align-content:center}
+.meaning-cue{margin:0!important;padding:5px 12px;border-radius:10px;background:#fff2cb;color:#715721!important;font-size:1.04rem!important;font-weight:800}
+.chunk-builder{display:grid;gap:10px;width:min(100%,500px)}
+.chunk-line{display:flex;justify-content:center;align-items:center;gap:5px;padding:7px 5px;background:#e8f2e4;border:2px dashed #a6c3ad;border-radius:14px;min-height:60px}
+.fixed-chunk,.chunk-slot{font-size:clamp(1.75rem,6vw,2.8rem);font-weight:900;line-height:1.2;letter-spacing:.015em}
+.chunk-slot{min-width:65px;min-height:48px;padding:4px 9px;border:2px solid #d3a347;border-radius:10px;background:#fff8d8;color:#6c522c}
+.chunk-slot.filled{background:#ffedac;color:#a34e33}
+.chunk-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.chunk-bank button{min-width:53px;min-height:46px;border-radius:11px;font-size:1.35rem;font-weight:850;background:white}
+.chunk-bank button[aria-pressed=true]{background:#ffefbd;border-color:#bd8734;color:#966118}
+#challenge .review-bank:not(.words){grid-template-columns:repeat(9,minmax(0,1fr))}
+#challenge .review-bank:not(.words) button{min-height:38px;min-width:0;padding:3px 1px;font-size:1.1rem}
+#challenge .review-context{max-width:100%;font-size:clamp(1.3rem,4vw,2.1rem)!important}
+@media(min-width:671px){#studyWords{max-height:480px;overflow-y:auto;padding-right:4px}}
+@media(max-width:670px){
+ .study-select-label{gap:7px;font-size:.8rem}.study-sets{margin:8px 0}.study-select-label select{font-size:.84rem}
+ .study-card .word:not(.sentence){font-size:2.55rem;letter-spacing:0}
+ #challenge .review-bank:not(.words){grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ #challenge .review-bank:not(.words) button{min-height:36px;font-size:1.05rem}
+ #challenge .meaning-cue{font-size:.9rem!important}
+ .chunk-builder{gap:7px}.chunk-line{min-height:54px;padding:5px}.chunk-bank button{min-height:43px;min-width:46px;font-size:1.16rem}
+ #challenge .review-slot{min-width:34px;padding:4px}
+}
+@media(max-width:360px){#studyWords .chip-word{font-size:.95rem}#studyWords .study-chip small{font-size:.74rem}.chunk-bank button{min-width:42px;padding:5px}.chunk-line{gap:3px}}

@@ -66,6 +66,10 @@ wr('pilot/letter-cards.mjs', '// Generated from src/p12/data.js by tools/build.p
 long_cards = json.loads(subprocess.run(['node', os.path.join(R, 'tools', 'long-vowel-cards.cjs'), os.path.join(SRC, 'p35', 'data3.js')],capture_output=True,text=True,check=True).stdout)
 wr('pilot/long-vowel-cards.mjs', '// Generated from src/p35/data3.js by tools/build.py. No audio data.\nexport const curriculum = '+json.dumps(long_cards['curriculum'],ensure_ascii=False,separators=(',',':'))+';\nexport const words = '+json.dumps(long_cards['words'],ensure_ascii=False,separators=(',',':'))+';\n')
 
+# ---------- Student advanced consonant and vowel cards ----------
+advanced_cards = json.loads(subprocess.run(['node', os.path.join(R, 'tools', 'advanced-cards.cjs'), os.path.join(SRC, 'p35', 'data3.js')],capture_output=True,text=True,check=True).stdout)
+wr('pilot/advanced-cards.mjs', '// Generated from src/p35/data3.js by tools/build.py. No audio data.\nexport const curriculum = '+json.dumps(advanced_cards['curriculum'],ensure_ascii=False,separators=(',',':'))+';\nexport const words = '+json.dumps(advanced_cards['words'],ensure_ascii=False,separators=(',',':'))+';\n')
+
 # ---------- shared/style.css ----------
 wr('shared/style.css', rd('shared', 'style.css'))
 wr('shared/pass-records.js', rd('shared', 'pass-records.js'))
@@ -170,7 +174,7 @@ PASS_HTML = f'''<section class="bk" id="pass"><h2>過關標準<small>每段最�
 MODE_HTML = '''<style>.lc .new-practice{font-size:12px;color:#27614e;font-weight:800;background:#e2f0e5;padding:2px 6px;border-radius:8px;align-self:flex-start}.lc .new-practice[hidden]{display:none}</style>
 <section class="bk modes" aria-label="使用方式"><h2>先選怎麼用</h2>
 <div class="modepick"><button data-mode="class" aria-pressed="false"><b>上課投影</b><span>老師用：照「上課主線」一步一步帶，聽力題由電腦播或老師唸，有計時、計分、過關測驗。</span></button>
-<button data-mode="self" aria-pressed="false"><b>學生練習</b><span>學生自己用：第 1～24 堂已更新為先學單字、再闖關的新版；其他堂先維持原本練習。聲音播不出來不算答錯。</span></button></div>
+<button data-mode="self" aria-pressed="false"><b>學生練習</b><span>學生自己用：第 1～32 堂已更新為先學單字、再闖關的新版；其他堂先維持原本練習。聲音播不出來不算答錯。</span></button></div>
 <p class="muted">選好之後點下面的課。之後在每一頁右上角也可以切換。這個選擇只存在這台裝置的瀏覽器。</p></section>
 <script>(function(){var k='bhp-mode',m='class';try{m=JSON.parse(localStorage.getItem(k))||'class'}catch(e){}
 function set(v){m=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===v));b.classList.toggle('on',b.dataset.mode===v)});document.querySelectorAll('[data-student-href]').forEach(function(a){a.setAttribute('href',v==='self'?a.dataset.studentHref:a.dataset.teacherHref);a.querySelector('.new-practice').hidden=v!=='self'})}
@@ -188,7 +192,7 @@ for b in range(1, 6):
             continue
         n = x['n']
         original = f'{pg}#n={n}'
-        student = ('pilot/lesson9.html' if n == 9 else f'pilot/short-vowels.html?n={n}') if 9 <= n <= 13 else (f'pilot/review.html?n={n}' if 14 <= n <= 16 else (f'pilot/letters.html?n={n}' if 1 <= n <= 8 else (f'pilot/long-vowels.html?n={n}' if 17 <= n <= 24 else None)))
+        student = ('pilot/lesson9.html' if n == 9 else f'pilot/short-vowels.html?n={n}') if 9 <= n <= 13 else (f'pilot/review.html?n={n}' if 14 <= n <= 16 else (f'pilot/letters.html?n={n}' if 1 <= n <= 8 else (f'pilot/long-vowels.html?n={n}' if 17 <= n <= 24 else (f'pilot/advanced.html?n={n}' if 25 <= n <= 32 else None))))
         attrs = f' data-teacher-href="{original}" data-student-href="{student}"' if student else ''
         badge = '<small class="new-practice" hidden>新版練習</small>' if student else ''
         items += f'<a class="lc{" test" if n % 8 == 0 else ""}" href="{original}"{attrs}><b>{n}</b><span>{html.escape(x["t"])}</span><small class="asp" title="{html.escape(SKY[str(n)][1])}">ASP {html.escape(SKY[str(n)][0])}</small>{badge}</a>'

@@ -1,0 +1,26 @@
+/* A seam is a real tap target between letters, not a pre-supplied answer. */
+#studyWord .weak-vowel{color:#60766e;text-decoration:underline dashed;text-underline-offset:6px}
+#studyWord:not(.sentence){font-size:clamp(2.25rem,7.8vw,4.8rem)}
+.split-builder{display:grid;gap:7px;width:min(100%,420px);padding:0 7px}
+.split-letters{display:grid;align-items:center;text-align:center;gap:0;padding:5px 0;background:#edf5e8;border:1px solid #b9cdb9;border-radius:14px}
+.split-letters span{font-size:clamp(1.8rem,7vw,2.75rem);font-weight:900;line-height:1.1;color:var(--ink)}
+.split-seams{justify-self:center;display:grid;gap:4px}
+.split-seam{min-width:0;min-height:44px;padding:3px;font-size:1.65rem;font-weight:900;color:#85692f;background:#fff9e7;border:1px dashed #bda570;border-radius:9px}
+.split-seam[aria-pressed=true]{background:#ffd987;color:#755018;border:2px solid #be8840}
+.split-preview{display:flex;gap:2px;align-items:center;justify-content:center;min-height:45px;padding:4px;border:1px dashed #9fb8a8;border-radius:12px;background:#f2f7ee;font-weight:800;color:#506e5c;font-size:.9rem}
+.split-part{font-size:1.55rem;font-weight:900;color:#2e6154}.split-divider{font-size:1.55rem;color:#bf6436}
+#challenge .chunk-bank button{min-width:42px;font-size:1.16rem;padding:5px 9px}
+@media(max-width:670px){
+ .split-builder{padding:0 2px;gap:5px}.split-letters span{font-size:1.85rem}
+ .split-seams{gap:3px}.split-seam{min-height:42px;font-size:1.45rem}
+ .split-preview{min-height:39px}.split-part,.split-divider{font-size:1.35rem}
+ #challenge .chunk-bank button{min-width:38px;padding:4px 6px;font-size:1.1rem}
+}
+/* During practice, reserve the viewport for the problem and answer controls;
+   the full formal title remains in the study view and lesson number header. */
+@media(max-width:670px){
+ body.playing main{padding-top:10px}
+ body.playing .intro{margin-bottom:8px}
+ body.playing .intro .welcome h1{font-size:1.3rem}
+ body.playing .journey{padding:1px 0}
+}

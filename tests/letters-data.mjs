@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {letters,firstLessons,letterPictures,alphabet,lessons,soundDisplay} from '../pilot/letters-data.mjs';
+import {letters,firstLessons,letterPictures,alphabet,lessons,soundDisplay,namePrompt} from '../pilot/letters-data.mjs';
 const source=new Function(fs.readFileSync('src/p12/data.js','utf8')+';return {LET,LS}')();
 assert.deepEqual(letters,source.LET);assert.equal(letters.length,26);
+for(const l of letters){assert.equal(namePrompt(l.l),l.U+'.');assert.match(namePrompt(l.l),/^[A-Z]\.$/)}
 for(const [n,cfg] of Object.entries(lessons)){
  const original=source.LS[Number(n)-1];
  assert.equal(cfg.title,original.t);
@@ -21,7 +22,7 @@ for(const [n,cfg] of Object.entries(lessons)){
     assert.equal(q.answer,soundDisplay(q.audio));
     assert.equal(new Set(opts.map(c=>alphabet[c==='qu'?'q':c].snd)).size,4);
    }
-   if(q.kind==='name')assert.equal(q.audio,'letter '+q.answer.toUpperCase());
+   if(q.kind==='name'){assert.equal(q.audio,q.answer.toUpperCase()+'.');assert.ok(!q.clip)}
    if(q.kind==='wordSound'){assert.equal(q.answer==='qu'?q.audio.slice(0,2):q.answer==='x'?q.audio.at(-1):q.audio[0],q.answer)}
    if(q.kind==='picture'){assert.equal(new Set(q.choices.map(x=>x.meaning)).size,4)}
    if(q.kind==='picture')for(const c of q.choices){assert.ok(c.meaning);if(c.pic.startsWith('svg:'))assert.ok(letterPictures[c.pic.slice(4)])}

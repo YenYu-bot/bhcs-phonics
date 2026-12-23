@@ -38,8 +38,15 @@ const server=http.createServer((req,res)=>{const f=new URL(req.url,'http://local
   await p.evaluate(()=>window.scrollTo(0,0));
   const sb=await p.evaluate(()=>({w:document.documentElement.scrollWidth,b:document.querySelector('#startGame').getBoundingClientRect().bottom,n:document.querySelector('#nextStudy').getBoundingClientRect().bottom}));assert.ok(sb.w<=width&&sb.b<=844&&sb.n<=844,JSON.stringify({n,width,sb}));
   if(width===390)await p.screenshot({path:'/tmp/letters-study-'+n+'.png',fullPage:false});
-  await p.getByRole('button',{name:'聽名稱',exact:true}).click({force:true});await p.waitForFunction(()=>document.querySelector('#studyStatus').textContent.includes('聽過了'));assert.equal(await p.evaluate(()=>window.utterance.text),'letter '+study[0][0].toUpperCase());
-  await p.locator('#studySound button').nth(1).click({force:true});await p.waitForFunction(()=>document.querySelector('#studyStatus').textContent.includes('聽過了'));
+  // The clip button comes first, never calls TTS, and uses the correct letter.
+  await p.evaluate(()=>{const f=document.querySelector('#soundFrame').contentWindow;const original=f.playStudentSound;f.playStudentSound=(letter,done)=>{window.clipLetter=letter;return original(letter,done)};window.utterance=null});
+  assert.match(await p.locator('#studySound button').first().innerText(),/聽字母音|聽 qu 的音/);
+  await p.locator('#studySound button').first().click({force:true});await p.waitForFunction(()=>document.querySelector('#studyStatus').textContent.includes('聽過了'));
+  assert.equal(await p.evaluate(()=>window.clipLetter),study[0][0]);assert.equal(await p.evaluate(()=>window.utterance),null);
+  await p.getByRole('button',{name:'聽字母名',exact:true}).click({force:true});await p.waitForFunction(()=>document.querySelector('#studyStatus').textContent.includes('聽過了'));assert.equal(await p.evaluate(()=>window.utterance.text),study[0][0].toUpperCase()+'.');
+  await p.evaluate(()=>{window.utterance=null;window.failClip=true});
+  await p.locator('#studySound button').first().click({force:true});await p.waitForFunction(()=>document.querySelector('#studyStatus').textContent.includes('沒播出來'));assert.equal(await p.evaluate(()=>window.utterance),null);
+  await p.evaluate(()=>{window.failClip=false});
   await p.locator('#studyWords button').first().click({force:true});await p.waitForFunction(()=>document.querySelector('#studyStatus').textContent.includes('：'));assert.equal(await p.evaluate(()=>window.utterance.text),alphabet[study[0][0]].words[0][0]);
   await p.locator('#startGame').click({force:true});
   await p.locator('#skip').click({force:true});assert.equal(await p.locator('#score').innerText(),'0');await p.locator('#journey button').first().click({force:true});
@@ -57,7 +64,7 @@ const server=http.createServer((req,res)=>{const f=new URL(req.url,'http://local
      await p.evaluate(()=>{window.holdAudio=false;window.holdClip=false});
     }
     await p.getByRole('button',{name:'播放題目',exact:true}).click({force:true});await p.waitForFunction(()=>!document.querySelector('[data-answer]').disabled);
-    if(!item.clip)assert.equal(await p.evaluate(()=>window.utterance.text),item.audio);
+    if(item.clip){assert.equal(await p.evaluate(()=>window.clipLetter),item.audio)}else assert.equal(await p.evaluate(()=>window.utterance.text),item.audio);
    }else assert.ok(await first.isEnabled());
    const bounds=await p.evaluate(()=>({w:document.documentElement.scrollWidth,b:document.querySelector('#learner .actions').getBoundingClientRect().bottom}));assert.ok(bounds.w<=width&&bounds.b<=844,JSON.stringify({n,width,s,q,bounds}));
    if(width===390&&q===0&&(n===1||n===6||n===8))await p.screenshot({path:'/tmp/letters-'+n+'-'+s+'.png',fullPage:false});

@@ -1,5 +1,5 @@
 import {OBJECTIVES,mergeClaims,normalizeLessons,lessonPoints,lessonKey} from './points.mjs';
-import {alphabet,lessons,soundDisplay,letterPictures} from './letters-data.mjs?v=1';
+import {alphabet,lessons,soundDisplay,letterPictures,namePrompt} from './letters-data.mjs?v=2';
 const $=id=>document.getElementById(id);
 const n=Number(new URLSearchParams(location.search).get('n'));
 const lesson=Object.hasOwn(lessons,n)?n:1,cfg=lessons[lesson],key=lessonKey(lesson),store='bhp-demo-lesson'+lesson+'-points-v1';
@@ -27,15 +27,15 @@ const pict=(pic,meaning)=>{
  if(pic.startsWith('svg:')){const node=el('span','','picture-glyph drawn');const svg=letterPictures[pic.slice(4)];if(svg){node.innerHTML=svg;node.setAttribute('aria-hidden','true');return node}return el('span',meaning,'pic-text')}
  return el('span',pic,'picture-glyph')
 };
-$('studyIntro').textContent='先聽兩種聲音，再點例字練習。';$('studySets').hidden=groups.length===1;
+$('studyIntro').textContent='先聽拼讀用的字母音，再認識字母名稱，最後聽例字。';$('studySets').hidden=groups.length===1;
 function showStudy(){
  studying=true;ready=false;stop();$('learner').hidden=true;$('wordStudy').hidden=false;$('reviewWords').hidden=true;$('focus').hidden=false;
  const letters=groups[group],l=letters[index],a=alphabet[l];$('studyPosition').textContent=(index+1)+' / '+letters.length;$('studyGroup').textContent='字母 '+a.U;
- $('studyWord').replaceChildren(el('span',a.U),el('span',l,'phon-vowel'));$('studyMeaning').textContent='字母名 /'+a.name+'/ ・ 字母音 /'+a.snd+'/';
- $('studyTip').textContent=hints[l]||'先聽字母名稱，再聽拼讀用的字母音。';
+ $('studyWord').replaceChildren(el('span',a.U),el('span',l,'phon-vowel'));$('studyMeaning').textContent='拼讀音 /'+a.snd+'/ ・ 字母名 /'+a.name+'/';
+ $('studyTip').textContent=hints[l]||'先聽拼讀用的字母音，再聽字母名稱。';
  $('studyStatus').textContent='點播放，聽清楚兩種聲音。';
  const playStudy=(label,text,clip=false)=>{const b=sound(label,()=>{$('studyStatus').textContent='播放中…';play(text,b,ok=>{$('studyStatus').textContent=ok?'聽過了，試著自己唸。':'聲音沒播出來，請重播。'},clip)});return b};
- $('studySound').replaceChildren(playStudy('聽名稱','letter '+a.U),playStudy(l==='q'?'聽 qu 的音':'聽字母音',l,true));
+ $('studySound').replaceChildren(playStudy(l==='q'?'聽 qu 的音':'聽字母音',l,true),playStudy('聽字母名',namePrompt(l)));
  $('studySets').replaceChildren(...groups.map((xs,i)=>{const b=btn(xs.map(x=>x.toUpperCase()).join(' '),()=>{group=i;index=0;showStudy()});b.setAttribute('aria-pressed',String(i===group));return b}));
  $('studyWords').replaceChildren(...a.words.map(([w,pic,meaning])=>{const b=btn('',()=>{$('studyStatus').textContent='播放 '+w+'…';play(w,b,ok=>{$('studyStatus').textContent=ok?w+'：'+meaning:'聲音沒播出來，請重播。'})},'study-chip');b.append(pict(pic,meaning));const label=el('span','','chip-word');const pos=w.indexOf(l);if(pos>=0){const chunk=l==='q'&&w.slice(pos,pos+2)==='qu'?'qu':l;label.append(el('span',w.slice(0,pos)),el('span',chunk,'phon-vowel'),el('span',w.slice(pos+chunk.length)));}else label.textContent=w;b.append(label,el('small',meaning));return b}));
  $('prevStudy').disabled=index===0&&group===0;$('nextStudy').textContent=index===letters.length-1?(group===groups.length-1?'回第一組':'下一組'):'下一字母';refreshPoints();

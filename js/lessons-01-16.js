@@ -6,6 +6,36 @@ const SFXD={"a":"data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEy
 /*SFX-END*/
 const SFXALIAS={q:'qu',k:'c'};
 const sfxOf=c=>SFXD[c]||SFXD[SFXALIAS[c]]||null;
+// Runs only in the same-origin student lesson iframe; no teacher boot,
+// records, tool initialization or preference writes. Licensed clips remain
+// inside the original lesson bundle and never leave the original player.
+let studentSoundMode=false;
+try{studentSoundMode=location.hash==='#student-sound'&&window.parent!==window&&window.parent.location.origin===location.origin&&window.parent.location.pathname.endsWith('/pilot/letters.html')}catch{}
+if(studentSoundMode){
+let studentSound=null;
+function cancelStudentSound(){
+ if(studentSound){const last=studentSound;studentSound=null;last.cancel()}
+}
+function playStudentSound(letter,done){
+ cancelStudentSound();
+ if(!/^[a-z]$/.test(letter)||typeof done!=='function')return false;
+ let custom=null;
+ try{custom=JSON.parse(localStorage.getItem('bhp12-rec-'+letter)||'null')}catch{}
+ const clip=(typeof custom==='string'&&custom.startsWith('data:audio/')?custom:null)||sfxOf(letter);
+ if(!clip)return false;
+ try{
+  const a=new Audio(clip);let settled=false,timer;
+  const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);if(studentSound?.a===a)studentSound=null;if(!ok)a.pause();done(ok)};
+  studentSound={a,cancel:()=>finish(false)};
+  a.onended=()=>finish(true);a.onerror=()=>finish(false);
+  timer=setTimeout(()=>finish(false),12000);
+  Promise.resolve(a.play()).catch(()=>finish(false));return true;
+ }catch{return false}
+}
+window.playStudentSound=playStudentSound;window.cancelStudentSound=cancelStudentSound;
+}
+
+if(!studentSoundMode){
 /* ========== 資料 ========== */
 /* 第 1 段圖卡字：字母 → [英文, 圖, 中文]。圖以 emoji 為主，沒有合適 emoji 的用 svg: 開頭的自繪圖 */
 const B1W={
@@ -1136,5 +1166,7 @@ const hashN=()=>{const m=(location.hash||'').match(/n=(\d+)/);return m?+m[1]:0};
 addEventListener('hashchange',()=>{const n=hashN();if(n&&n!==S.n&&HAS(n)){S.n=n;S.a=ACT0(n);render()}});
 const boot=d=>{if(d&&d.n&&LS[d.n-1])S.n=d.n;if(HAS(hashN()))S.n=hashN();if(d&&d.scope)S.scope=d.scope;S.a=(d&&d.a)||LS[S.n-1].acts[0];render()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+
+}
 
 }

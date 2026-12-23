@@ -10,6 +10,7 @@ run tests/review-data.mjs
 run tests/letters-data.mjs
 run tests/long-vowels-data.mjs
 run tests/advanced-data.mjs
+run tests/final-review-data.mjs
 run tests/navigation.js
 run tests/p12-answers.js
 run tests/p12-sounds.js

@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{const f=new URL(req.url,'http://local
  const link=n=>p.locator('.lc').filter({has:p.locator('b',{hasText:new RegExp('^'+n+'$')})});
  await p.getByRole('button',{name:/上課投影/}).click({force:true});for(let n=25;n<=32;n++)assert.equal(await link(n).getAttribute('href'),'lessons-17-40.html#n='+n);
  await p.getByRole('button',{name:/學生練習/}).click({force:true});for(let n=25;n<=32;n++)assert.equal(await link(n).getAttribute('href'),'pilot/advanced.html?n='+n);
- assert.equal(await link(24).getAttribute('href'),'pilot/long-vowels.html?n=24');assert.equal(await link(33).getAttribute('href'),'lessons-17-40.html#n=33');
+ assert.equal(await link(24).getAttribute('href'),'pilot/long-vowels.html?n=24');assert.equal(await link(33).getAttribute('href'),'pilot/final-review.html?n=33');
  for(const n of (process.env.LESSONS||'25,26,27,28,29,30,31,32').split(',').map(Number)){
   await p.goto(base+'index.html');await p.evaluate(()=>{localStorage.setItem('bhp-passlog','[]');localStorage.setItem('bhp35-n','28')});await link(n).click({force:true});await p.locator('#studyWord').waitFor();
   assert.equal(await p.locator('#teacherOriginal').getAttribute('href'),'../lessons-17-40.html#n='+n);assert.equal(await p.locator('#score').innerText(),'0');
